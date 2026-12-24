@@ -30,8 +30,8 @@ godot --headless --export-debug "Android prueba" build/maze_raiders_debug.apk
 ```
 
 GitHub Actions corre las pruebas y genera el mismo APK en cada push (artefacto
-`maze-raiders-debug`). Cada compilación de Actions usa una firma de prueba nueva:
-para instalar otra hay que desinstalar la anterior.
+`maze-raiders-debug`). Las compilaciones comparten una firma de prueba guardada en
+la caché; si pasa una semana sin compilar se renueva y hay que desinstalar la anterior.
 
 ## Arquitectura
 

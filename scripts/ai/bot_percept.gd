@@ -16,6 +16,8 @@ var radar: RadarSnapshot
 var seen: Dictionary = {}
 ## Falso si debe separarse del portador antes de poder robar.
 var can_contact_carrier: bool = true
+## Rivales aturdidos: el jugador también lo ve en el HUD.
+var stunned_rivals: Array[int] = []
 
 
 static func gather(sim: MatchSim, index: int) -> BotPercept:
@@ -31,6 +33,9 @@ static func gather(sim: MatchSim, index: int) -> BotPercept:
 	percept.radar = sim.radar_for(index)
 	if sim.carrier != MatchSim.NOBODY and sim.carrier != index:
 		percept.can_contact_carrier = sim.contact_is_armed(index, sim.carrier)
+	for rival in sim.participants:
+		if rival.index != index and rival.is_stunned():
+			percept.stunned_rivals.append(rival.index)
 	var origin := MazeData.world_to_cell(p.position)
 	percept.seen[origin] = sim.maze.mask_at(origin)
 	for dir in 4:

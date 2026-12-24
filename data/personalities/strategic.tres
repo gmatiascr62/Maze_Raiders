@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BotPersonality" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/bot_personality.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+intercept_bias = 1.8
+stamina_caution = 1.0
+unknown_distrust = 1.0
+memory_bias = 1.0
+evade_range = 4

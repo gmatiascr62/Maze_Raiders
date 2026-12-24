@@ -19,8 +19,9 @@ func _init(p_settings: MatchSettings, balance: BalanceConfig = null) -> void:
 		if i == settings.human_index:
 			brains.append(null)
 		else:
+			var level := settings.difficulty if settings.bot_levels.is_empty() else settings.bot_levels[i]
 			brains.append(BotBrain.new(size.x, size.y, settings.characters[i],
-					BotDifficulty.create(settings.difficulty), hash([settings.seed_value, "bot", i])))
+					BotDifficulty.create(level), hash([settings.seed_value, "bot", i])))
 
 
 func step(human_command: MoveCommand = null) -> void:
@@ -31,3 +32,7 @@ func step(human_command: MoveCommand = null) -> void:
 		else:
 			commands.append(brains[i].think(BotPercept.gather(sim, i)))
 	sim.step(commands)
+	if sim.is_finished():
+		for i in brains.size():
+			if brains[i]:
+				brains[i].finish(i == sim.winner)

@@ -17,6 +17,7 @@ enum Pattern { NONE, MASK, SPOTS, MUZZLE }
 @export_group("Atributos de IA")
 @export_range(0, 100) var orientation: float = 50.0
 @export_range(0, 100) var strategy: float = 50.0
+@export var personality: BotPersonality
 
 @export_group("Aspecto")
 @export var portrait: Texture2D

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CharacterStats" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/characters/flash_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/aggressive.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -13,6 +14,7 @@ acceleration = 50.0
 stamina = 38.0
 orientation = 45.0
 strategy = 45.0
+personality = ExtResource("3")
 portrait = ExtResource("2")
 fur = Color(0.98,0.73,0.2, 1)
 fur_light = Color(1,0.93,0.74, 1)

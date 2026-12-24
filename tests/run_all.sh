@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Corre todas las pruebas en cuatro procesos paralelos. Uso: tests/run_all.sh [ruta a godot]
+# Corre todas las pruebas en procesos paralelos. Uso: tests/run_all.sh [ruta a godot]
 cd "$(dirname "$0")/.." || exit 1
 godot="${1:-godot}"
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 status=0
 pids=()
-for filter in skip=bots_finish only=finish_small,only=finish_medium only=finish_large only=finish_giant; do
+for filter in skip=test_bots_ only=bots_level only=finish_small,only=finish_medium only=finish_large only=finish_giant; do
 	(
 		for part in ${filter//,/ }; do
 			"$godot" --headless --path . -s tests/run_tests.gd -- "$part" || exit 1

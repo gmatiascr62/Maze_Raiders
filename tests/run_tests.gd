@@ -271,6 +271,67 @@ func test_bots_finish_giant() -> void:
 	_check_bots_finish(MazeSize.Tier.GIANT)
 
 
+func test_memory_forgets_and_revisits_last_longer() -> void:
+	var memory := MazeMemory.new(5, 5)
+	memory.observe({Vector2i(1, 1): 2, Vector2i(2, 1): 8}, 0.0)
+	memory.observe({Vector2i(2, 1): 8}, 10.0)
+	memory.forget(45.0, 30.0)
+	check(not memory.knows(Vector2i(1, 1)), "no olvidó un pasillo viejo")
+	check(memory.knows(Vector2i(2, 1)) and memory.known_count == 1, "olvidó un pasillo familiar")
+
+
+func test_plan_avoids_cells() -> void:
+	var maze := MazeGenerator.generate_fallback(1, Vector2i(5, 5))
+	var memory := MazeMemory.new(5, 5)
+	for y in 5:
+		for x in 5:
+			memory.observe({Vector2i(x, y): maze.mask_at(Vector2i(x, y))})
+	var blocked: Array[Vector2i] = [Vector2i(2, 0)]
+	var path := memory.plan(Vector2i(0, 0), Vector2i(4, 0), 1.0, 0.0, 0, Vector2i(0, 0), blocked)
+	check(path.size() == 6 and not path.has(Vector2i(2, 0)), "no esquivó la celda: %s" % [path])
+
+
+func test_all_bot_states_are_used() -> void:
+	var used := {}
+	for s in 12:
+		var session := MatchSession.new(_settings(s, MazeSize.Tier.SMALL, 2))
+		while not session.sim.is_finished():
+			session.step()
+			for brain in session.brains:
+				used[brain.state] = true
+	for state_name: String in BotBrain.State:
+		check(used.has(BotBrain.State[state_name]), "estado sin uso: " + state_name)
+
+
+func test_personality_changes_play() -> void:
+	var ambush_ticks: Array[int] = []
+	for kind: String in ["aggressive", "strategic"]:
+		var ticks := 0
+		for s in 10:
+			var settings := _settings(s, MazeSize.Tier.MEDIUM, 2)
+			for i in 3:
+				settings.characters[i] = settings.characters[i].duplicate()
+				settings.characters[i].personality = load("res://data/personalities/%s.tres" % kind)
+			var session := MatchSession.new(settings)
+			while not session.sim.is_finished():
+				session.step()
+				for brain in session.brains:
+					ticks += int(brain.state == BotBrain.State.INTERCEPT)
+		ambush_ticks.append(ticks)
+	check(ambush_ticks[1] > ambush_ticks[0] * 1.5, "la estrategia no se nota: %s" % [ambush_ticks])
+
+
+func test_bots_level_hard_beats_easy() -> void:
+	var hard_wins := 0
+	for s in 60:
+		var settings := _settings(500 + s, MazeSize.Tier.MEDIUM)
+		settings.bot_levels = [BotDifficulty.Level.EASY, BotDifficulty.Level.EASY, BotDifficulty.Level.EASY]
+		settings.bot_levels[s % 3] = BotDifficulty.Level.HARD
+		hard_wins += int(MatchRunner.run(settings).sim.winner == s % 3)
+	print("       difícil contra dos fáciles: %d/60 victorias" % hard_wins)
+	check(hard_wins >= 28, "el nivel difícil no se nota: %d/60" % hard_wins)
+
+
 func test_match_is_reproducible() -> void:
 	var a := MatchRunner.run(_settings(42, MazeSize.Tier.SMALL))
 	var b := MatchRunner.run(_settings(42, MazeSize.Tier.SMALL))
