@@ -1,0 +1,352 @@
+extends SceneTree
+## Pruebas sin dependencias. Uso: godot --headless --path . -s tests/run_tests.gd
+## Filtros opcionales tras "--": only=<texto> o skip=<texto> eligen pruebas por
+## nombre; stats=<0-3> (con matches=<n>) imprime solo el equilibrio de ese tamaño.
+## tests/run_all.sh reparte todo en procesos paralelos.
+
+const SIZES := [MazeSize.Tier.SMALL, MazeSize.Tier.MEDIUM, MazeSize.Tier.LARGE, MazeSize.Tier.GIANT]
+
+var _failures := 0
+var _checks := 0
+
+
+func _initialize() -> void:
+	var options := {}
+	for arg in OS.get_cmdline_user_args():
+		var parts := arg.split("=")
+		options[parts[0]] = parts[1] if parts.size() > 1 else ""
+	if options.has("stats"):
+		_print_stats(int(options["stats"]), int(options.get("matches", "20")))
+		quit()
+		return
+	for method in get_method_list():
+		var method_name: String = method.name
+		if method_name.begins_with("test_") \
+				and (not options.has("only") or method_name.contains(options["only"])) \
+				and not (options.has("skip") and method_name.contains(options["skip"])):
+			var before := _failures
+			var start := Time.get_ticks_msec()
+			call(method_name)
+			print("%s %s (%d ms)" % ["ok   " if _failures == before else "FALLA", method_name,
+					Time.get_ticks_msec() - start])
+	print("%d comprobaciones, %d fallas" % [_checks, _failures])
+	# Un filtro que no encuentra nada no debe pasar por éxito.
+	quit(1 if _failures > 0 or _checks == 0 else 0)
+
+
+func check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		printerr("   - ", message)
+
+
+# --- Laberintos ---
+
+func test_mazes_are_valid_and_fair() -> void:
+	for tier: int in SIZES:
+		var dead_ends := 0
+		var fallbacks := 0
+		for s in 100:
+			var maze := MazeGenerator.generate(s, MazeSize.CELLS[tier])
+			var errors := MazeValidator.validate(maze)
+			check(errors.is_empty(), "tamaño %d semilla %d: %s" % [tier, s, errors])
+			fallbacks += int(maze.used_fallback)
+			for y in maze.rows:
+				for x in maze.cols:
+					dead_ends += int(maze.degree(Vector2i(x, y)) == 1)
+		check(dead_ends > 100, "tamaño %d casi sin callejones" % tier)
+		check(fallbacks == 0, "tamaño %d usó la recuperación %d veces" % [tier, fallbacks])
+
+
+func test_maze_seed_is_reproducible() -> void:
+	var a := MazeGenerator.generate(99, Vector2i(17, 11))
+	var b := MazeGenerator.generate(99, Vector2i(17, 11))
+	var c := MazeGenerator.generate(100, Vector2i(17, 11))
+	check(a.masks == b.masks and a.entries == b.entries, "misma semilla, distinto laberinto")
+	check(a.masks != c.masks, "distinta semilla, mismo laberinto")
+
+
+func test_fallback_maze_is_valid() -> void:
+	for tier: int in SIZES:
+		for s in 10:
+			var errors := MazeValidator.validate(MazeGenerator.generate_fallback(s, MazeSize.CELLS[tier]))
+			check(errors.is_empty(), "recuperación inválida: %s" % errors)
+
+
+func test_validator_rejects_bad_mazes() -> void:
+	var closed := MazeData.new(13, 9)
+	closed.entries = [Vector2i(0, 0), Vector2i(12, 0), Vector2i(6, 8)]
+	check(not MazeValidator.validate(closed).is_empty(), "aceptó un laberinto cerrado")
+	var unfair := MazeGenerator.generate_fallback(1, Vector2i(13, 9))
+	unfair.entries = [Vector2i(0, 0), Vector2i(6, 0), Vector2i(12, 8)]
+	check(not MazeValidator.validate(unfair).is_empty(), "aceptó entradas injustas")
+
+
+func test_tiles_match_graph() -> void:
+	var maze := MazeGenerator.generate(5, Vector2i(13, 9))
+	for y in maze.rows:
+		for x in maze.cols:
+			var cell := Vector2i(x, y)
+			check(MazeData.world_to_cell(MazeData.cell_to_world(cell)) == cell, "conversión de celda")
+			for dir in 4:
+				var tile: Vector2i = cell * 2 + Vector2i.ONE + MazeData.DIRS[dir]
+				check(maze.is_wall_tile(tile) != maze.is_open(cell, dir), "baldosa y grafo difieren en %s" % tile)
+
+
+# --- Reglas ---
+
+func test_first_pickup_and_delivery() -> void:
+	var sim := _sim()
+	sim.participants[1].position = sim.treasure_position
+	_idle(sim)
+	check(sim.carrier == 1 and sim.participants[1].picked_first, "no recogió el tesoro")
+	sim.participants[1].position = MazeData.cell_to_world(sim.participants[0].base_cell)
+	sim.participants[0].position = MazeData.cell_to_world(sim.maze.center)
+	_idle(sim)
+	check(not sim.is_finished(), "ganó en una entrada ajena")
+	sim.participants[1].position = MazeData.cell_to_world(sim.participants[1].base_cell)
+	_idle(sim)
+	check(sim.winner == 1, "no ganó al volver a su entrada")
+
+
+func test_steal_gives_immunity_and_stun() -> void:
+	var sim := _sim_with_carrier(0)
+	sim.participants[1].position = sim.participants[0].position + Vector2(30, 0)
+	_idle(sim)
+	check(sim.carrier == 1 and sim.participants[1].steals == 1, "no hubo robo")
+	check(sim.participants[0].is_stunned() and sim.participants[1].is_immune(), "faltan efectos del robo")
+	check(sim.radar_for(0) == null and sim.radar_for(1) != null, "el radar no se bloqueó")
+	check(BotPercept.gather(sim, 0).seen.is_empty(), "el bot aturdido percibe")
+	var frozen := sim.participants[0].position
+	var push: Array[MoveCommand] = [MoveCommand.new(Vector2.RIGHT, true), MoveCommand.new(), MoveCommand.new()]
+	for i in 178:
+		sim.step(push)
+	check(sim.participants[0].position == frozen and sim.participants[0].is_stunned(), "se movió aturdido")
+	_idle(sim, 3)
+	check(not sim.participants[0].is_stunned() and not sim.participants[1].is_immune(), "los efectos no duran 3 s")
+	check(sim.radar_for(0) != null, "no recuperó el radar")
+
+
+func test_steal_back_needs_separation() -> void:
+	var sim := _sim_with_carrier(0)
+	sim.participants[1].position = sim.participants[0].position + Vector2(30, 0)
+	_idle(sim, 400)
+	check(sim.transfers == 1, "robó de vuelta sin separarse")
+	sim.participants[0].position += Vector2(-60, 0)
+	_idle(sim)
+	sim.participants[0].position += Vector2(60, 0)
+	_idle(sim)
+	check(sim.transfers == 2 and sim.carrier == 0, "no pudo robar con un contacto nuevo")
+
+
+func test_immunity_blocks_third_player() -> void:
+	var sim := _sim_with_carrier(0)
+	sim.participants[1].position = sim.participants[0].position + Vector2(30, 0)
+	_idle(sim)
+	_idle(sim, 30)
+	sim.participants[2].position = sim.participants[1].position + Vector2(0, 20)
+	_idle(sim, 100)
+	check(sim.carrier == 1, "robó a un portador inmune")
+	_idle(sim, 60)
+	check(sim.carrier == 2, "el contacto no valió al terminar la inmunidad")
+
+
+func test_simultaneous_steal_is_single_and_deterministic() -> void:
+	var thieves := {}
+	for s in 20:
+		var results: Array[int] = []
+		for repeat in 2:
+			var sim := _sim_with_carrier(0, s)
+			sim.participants[1].position = sim.participants[0].position + Vector2(30, 0)
+			sim.participants[2].position = sim.participants[0].position - Vector2(30, 0)
+			_idle(sim)
+			check(sim.transfers == 1, "más de una transferencia en un tick")
+			results.append(sim.carrier)
+		check(results[0] == results[1], "robo simultáneo no determinista")
+		thieves[results[0]] = true
+	check(thieves.size() == 2, "el empate favorece siempre al mismo índice")
+
+
+func test_carrier_is_slower_and_diagonal_is_normalized() -> void:
+	var sim := _sim()
+	var center := MazeData.cell_to_world(sim.maze.center)
+	var speeds: Array[float] = []
+	for command: Vector2 in [Vector2.RIGHT, Vector2(1, 1)]:
+		var p := sim.participants[2]
+		p.velocity = Vector2.ZERO
+		for i in 12:
+			p.position = center + Vector2(0, -90)
+			var before := p.position
+			sim.carrier = 0
+			sim._move(p, MoveCommand.new(command))
+			if i == 11:
+				speeds.append(before.distance_to(p.position))
+	check(absf(speeds[0] - speeds[1]) < 0.01, "la diagonal es más rápida: %s" % [speeds])
+	var carrier := sim.participants[0]
+	for i in 12:
+		carrier.position = center
+		sim._move(carrier, MoveCommand.new(Vector2.RIGHT))
+	var expected := sim.balance.walk_speed * sim.balance.attribute_factor(carrier.stats.speed) * 0.85
+	check(absf(carrier.velocity.length() - expected) < 0.5, "el portador no va un 15% más lento")
+
+
+func test_steal_cycles_always_end() -> void:
+	var balance := BalanceConfig.new()
+	check(is_equal_approx(balance.carrier_factor(6), 0.85), "el antibloqueo actúa antes de tiempo")
+	check(is_equal_approx(balance.carrier_factor(500), 1.1), "el antibloqueo no tiene tope")
+	# Con esta semilla dos bots difíciles se robaban el tesoro sin fin.
+	var session := MatchRunner.run(_settings(1012, MazeSize.Tier.SMALL, 2))
+	check(session.sim.is_finished() and session.sim.elapsed() < 300.0, "ciclo de robos: %.0f s" % session.sim.elapsed())
+
+
+func test_stamina() -> void:
+	var sim := _sim()
+	var p := sim.participants[0]
+	var start := p.position
+	for i in 600:
+		p.position = start
+		sim._move(p, MoveCommand.new(Vector2.RIGHT, not p.exhausted))
+		if p.exhausted:
+			break
+	check(p.exhausted, "la resistencia no se agota")
+	sim._move(p, MoveCommand.new(Vector2.RIGHT, true))
+	check(not p.running, "corre agotado")
+	_idle(sim, 600)
+	check(is_equal_approx(p.stamina_ratio(), 1.0), "la resistencia no se recupera")
+
+
+func test_nobody_crosses_walls() -> void:
+	var sim := _sim()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var commands: Array[MoveCommand] = [MoveCommand.new(), MoveCommand.new(), MoveCommand.new()]
+	for i in 6000:
+		if i % 20 == 0:
+			for c in commands:
+				c.direction = Vector2.from_angle(rng.randf() * TAU)
+				c.run = rng.randf() < 0.5
+		sim.step(commands)
+		for p in sim.participants:
+			if sim.maze.is_wall_tile(Vector2i((p.position / MazeData.TILE).floor())):
+				check(false, "participante dentro de una pared")
+				return
+	check(true, "")
+
+
+# --- IA ---
+
+func test_bot_only_knows_what_it_saw() -> void:
+	var session := MatchSession.new(_settings(11, MazeSize.Tier.MEDIUM))
+	var seen: Array[Dictionary] = [{}, {}, {}]
+	for i in 1200:
+		for b in 3:
+			seen[b].merge(BotPercept.gather(session.sim, b).seen)
+		session.step()
+		if session.sim.is_finished():
+			break
+	for b in 3:
+		var memory := session.brains[b].memory
+		check(memory.known_count == seen[b].size(), "el bot %d conoce celdas que no vio" % b)
+		check(memory.known_count < session.maze.cols * session.maze.rows, "el bot %d conoce todo" % b)
+	for path: String in ["bot_brain", "maze_memory"]:
+		var source := FileAccess.get_file_as_string("res://scripts/ai/%s.gd" % path)
+		for forbidden: String in ["MazeGenerator", "sim.", ".maze", "mask_at", "distances_from"]:
+			check(not source.contains(forbidden), "%s usa %s" % [path, forbidden])
+
+
+func test_bots_finish_small() -> void:
+	_check_bots_finish(MazeSize.Tier.SMALL)
+
+
+func test_bots_finish_medium() -> void:
+	_check_bots_finish(MazeSize.Tier.MEDIUM)
+
+
+func test_bots_finish_large() -> void:
+	_check_bots_finish(MazeSize.Tier.LARGE)
+
+
+func test_bots_finish_giant() -> void:
+	_check_bots_finish(MazeSize.Tier.GIANT)
+
+
+func test_match_is_reproducible() -> void:
+	var a := MatchRunner.run(_settings(42, MazeSize.Tier.SMALL))
+	var b := MatchRunner.run(_settings(42, MazeSize.Tier.SMALL))
+	check(a.sim.ticks == b.sim.ticks and a.sim.winner == b.sim.winner, "la misma semilla dio otro resultado")
+
+
+func test_translations_are_complete() -> void:
+	var file := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
+	while not file.eof_reached():
+		var row := file.get_csv_line()
+		if row.size() > 1:
+			check(row.size() == 5 and not row.has(""), "traducción incompleta: %s" % row[0])
+
+
+# --- Utilidades ---
+
+func _check_bots_finish(tier: int) -> void:
+	for level in 3:
+		for s in 4:
+			var session := MatchRunner.run(_settings(s * 31 + 7, tier, level))
+			var where := "tamaño %d nivel %d semilla %d" % [tier, level, session.settings.seed_value]
+			check(session.sim.is_finished(), "partida sin terminar: " + where)
+			for brain in session.brains:
+				check(brain.stuck_events == 0, "bot trabado (%d): %s" % [brain.stuck_events, where])
+
+
+func _settings(seed_value: int, tier: int, level: int = 1) -> MatchSettings:
+	var settings := MatchSettings.new()
+	settings.seed_value = seed_value
+	settings.tier = tier as MazeSize.Tier
+	settings.difficulty = level as BotDifficulty.Level
+	settings.characters = CharacterDatabase.get_all()
+	return settings
+
+
+func _sim(seed_value: int = 1) -> MatchSim:
+	return MatchSim.new(MazeGenerator.generate(seed_value, Vector2i(13, 9)),
+			CharacterDatabase.get_all(), BalanceConfig.new())
+
+
+## Portador en la sala central; los otros dos siguen en sus entradas.
+func _sim_with_carrier(index: int, seed_value: int = 1) -> MatchSim:
+	var sim := _sim(seed_value)
+	sim.participants[index].position = sim.treasure_position
+	_idle(sim)
+	return sim
+
+
+func _idle(sim: MatchSim, count: int = 1) -> void:
+	var commands: Array[MoveCommand] = [MoveCommand.new(), MoveCommand.new(), MoveCommand.new()]
+	for i in count:
+		sim.step(commands)
+
+
+func _print_stats(tier: int, matches: int) -> void:
+	for level in 3:
+		var times: Array[float] = []
+		var wins := [0, 0, 0]
+		var ranks := [0, 0, 0]
+		var steals := 0
+		var unfinished := 0
+		for s in matches:
+			var session := MatchRunner.run(_settings(1000 + s, tier, level))
+			times.append(session.sim.elapsed())
+			steals += session.sim.transfers
+			if session.sim.winner < 0:
+				unfinished += 1
+				continue
+			wins[session.sim.winner] += 1
+			var dist := session.maze.distances_from(session.maze.center)
+			var own := dist[session.maze.index_of(session.maze.entries[session.sim.winner])]
+			var rank := 0
+			for e in session.maze.entries:
+				rank += int(dist[session.maze.index_of(e)] < own)
+			ranks[rank] += 1
+		times.sort()
+		print("tamaño %d nivel %d | mediana %.0f s, p90 %.0f, máx %.0f | robos %.1f | sin terminar %d | victorias %s | por cercanía %s" % [
+				tier, level, times[matches / 2], times[matches * 9 / 10], times[-1],
+				steals / float(matches), unfinished, wins, ranks])

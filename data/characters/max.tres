@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/max_portrait.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"max"
+display_name = "Max"
+animal_key = "ANIMAL_RACCOON"
+speed = 50.0
+acceleration = 50.0
+stamina = 50.0
+orientation = 50.0
+strategy = 50.0
+portrait = ExtResource("2")
+fur = Color(0.62,0.62,0.66, 1)
+fur_light = Color(0.97,0.97,0.97, 1)
+fur_dark = Color(0.16,0.15,0.18, 1)
+clothes = Color(0.82,0.13,0.16, 1)
+ears = 1
+pattern = 1

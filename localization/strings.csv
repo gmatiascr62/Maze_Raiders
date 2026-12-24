@@ -1,0 +1,38 @@
+keys,es,en,it,pt
+ANIMAL_RACCOON,Mapache,Raccoon,Procione,Guaxinim
+ANIMAL_CHEETAH,Guepardo,Cheetah,Ghepardo,Guepardo
+ANIMAL_FOX,Zorro,Fox,Volpe,Raposa
+MENU_QUICK_MATCH,Partida rápida,Quick match,Partita veloce,Partida rápida
+MENU_PLAY,¡Jugar!,Play!,Gioca!,Jogar!
+MENU_MAZE,Laberinto,Maze,Labirinto,Labirinto
+MENU_DIFFICULTY,Dificultad,Difficulty,Difficoltà,Dificuldade
+SIZE_SMALL,Pequeño,Small,Piccolo,Pequeno
+SIZE_MEDIUM,Mediano,Medium,Medio,Médio
+SIZE_LARGE,Grande,Large,Grande,Grande
+SIZE_GIANT,Gigante,Giant,Gigante,Gigante
+LEVEL_EASY,Fácil,Easy,Facile,Fácil
+LEVEL_NORMAL,Normal,Normal,Normale,Normal
+LEVEL_HARD,Difícil,Hard,Difficile,Difícil
+STAT_SPEED,Velocidad,Speed,Velocità,Velocidade
+STAT_ACCELERATION,Aceleración,Acceleration,Accelerazione,Aceleração
+STAT_STAMINA,Resistencia,Stamina,Resistenza,Resistência
+HUD_RUN,CORRER,RUN,CORRI,CORRER
+HUD_YOU,Vos,You,Tu,Você
+MSG_START,¡Buscá el tesoro!,Find the treasure!,Trova il tesoro!,Encontre o tesouro!
+MSG_FOUND,¡Tesoro encontrado!,Treasure found!,Tesoro trovato!,Tesouro encontrado!
+MSG_RETURN,¡Regresá a tu entrada!,Return to your gate!,Torna al tuo ingresso!,Volte à sua entrada!
+MSG_ROBBED,¡Te robaron el tesoro!,Your treasure was stolen!,Ti hanno rubato il tesoro!,Roubaram seu tesouro!
+MSG_RECOVERED,¡Tesoro recuperado!,Treasure recovered!,Tesoro recuperato!,Tesouro recuperado!
+MSG_STOLE,¡Robaste el tesoro!,You stole the treasure!,Hai rubato il tesoro!,Você roubou o tesouro!
+MSG_RIVAL_HAS,¡{name} tiene el tesoro!,{name} has the treasure!,{name} ha il tesoro!,{name} está com o tesouro!
+RESULT_VICTORY,¡Victoria!,Victory!,Vittoria!,Vitória!
+RESULT_DEFEAT,¡Derrota!,Defeat!,Sconfitta!,Derrota!
+RESULT_WINNER,Ganó {name},{name} won,Ha vinto {name},{name} venceu
+RESULT_TIME,Tiempo,Time,Tempo,Tempo
+RESULT_STEALS,Robos,Steals,Furti,Roubos
+RESULT_FIRST,Primero en el tesoro,First to the treasure,Primo al tesoro,Primeiro no tesouro
+BTN_AGAIN,Otra partida,Play again,Ancora,Jogar de novo
+BTN_MENU,Menú,Menu,Menu,Menu
+PAUSE_TITLE,Pausa,Paused,Pausa,Pausa
+BTN_RESUME,Continuar,Resume,Continua,Continuar
+PAUSE_SEED,Semilla,Seed,Seme,Semente

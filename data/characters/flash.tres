@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/flash_portrait.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"flash"
+display_name = "Flash"
+animal_key = "ANIMAL_CHEETAH"
+speed = 72.0
+acceleration = 50.0
+stamina = 38.0
+orientation = 45.0
+strategy = 45.0
+portrait = ExtResource("2")
+fur = Color(0.98,0.73,0.2, 1)
+fur_light = Color(1,0.93,0.74, 1)
+fur_dark = Color(0.36,0.2,0.08, 1)
+clothes = Color(0.15,0.4,0.75, 1)
+ears = 0
+pattern = 2
