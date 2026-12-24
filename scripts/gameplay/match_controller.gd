@@ -95,7 +95,7 @@ func _sync(delta: float) -> void:
 	_update_camera()
 	_treasure.position = sim.treasure_position
 	if sim.carrier != MatchSim.NOBODY:
-		_treasure.position += Vector2(0, -62)
+		_treasure.position += Vector2(0, -78)
 	if _human >= 0:
 		_gate_views[_human].highlighted = sim.carrier == _human
 	_hud.refresh(delta)

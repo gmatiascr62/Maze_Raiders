@@ -1,9 +1,17 @@
 class_name CharacterView
 extends Node2D
-## Personaje provisional dibujado por código: gira la cara hacia donde mira y
-## anima pies, escudo y estrellas. Lee un Participant, nunca lo modifica.
+## Dibuja y anima un participante. Usa su lámina de tres vistas si existe
+## (tools/import_character.py) y, si no, un dibujo provisional por código.
+## Lee un Participant, nunca lo modifica.
 
 const OUTLINE := 3.5
+const SHEET_PATH := "res://assets/characters/%s_sheet.png"
+const SPRITE_HEIGHT := 92.0
+const FEET_Y := 30.0
+## Altura, desde arriba, del eje sobre el que se inclina el cuerpo.
+const HIPS := 0.8
+
+enum View { FRONT, SIDE, BACK }
 
 var participant: Participant
 var color: Color
@@ -11,6 +19,7 @@ var is_human: bool = false
 var victorious: bool = false
 ## Solo cabeza y pañuelo, para generar retratos.
 var portrait_mode: bool = false
+var _sheet: Texture2D
 var _phase: float = 0.0
 var _time: float = 0.0
 var _look: Vector2 = Vector2.DOWN
@@ -21,6 +30,10 @@ func setup(p: Participant, p_color: Color, human: bool) -> void:
 	color = p_color
 	is_human = human
 	position = p.position
+	var path := SHEET_PATH % p.stats.id
+	if ResourceLoader.exists(path):
+		_sheet = load(path)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _process(delta: float) -> void:
@@ -45,6 +58,51 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.25), true, -1.0, true)
 	draw_arc(Vector2.ZERO, 32.0, 0, TAU, 36, color, 7.0 if is_human else 5.0, true)
 	draw_set_transform(Vector2.ZERO)
+	if _sheet:
+		_draw_sheet(moving, bounce)
+	else:
+		_draw_provisional(s, moving, bounce)
+	_draw_effects()
+
+
+## La lámina trae el cuerpo en la fila superior y las botas en la inferior, para que
+## los pies den pasos por separado.
+func _draw_sheet(moving: bool, bounce: float) -> void:
+	var view := View.SIDE
+	if absf(participant.facing.y) >= absf(participant.facing.x):
+		view = View.FRONT if participant.facing.y > 0.0 else View.BACK
+	var cell := Vector2(_sheet.get_width() / 3.0, _sheet.get_height() / 2.0)
+	var size := Vector2(cell.x / cell.y, 1.0) * SPRITE_HEIGHT
+	var flip := -1.0 if view == View.SIDE and participant.facing.x < 0.0 else 1.0
+	var step := sin(_phase) if moving else 0.0
+	var corner := Vector2(-size.x * 0.5, FEET_Y - SPRITE_HEIGHT)
+	var boots := Rect2(Vector2(cell.x * view, cell.y), cell)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(flip, 1.0))
+	if view == View.SIDE and moving:
+		for foot: float in [-1.0, 1.0]:
+			var offset := Vector2(step * foot * 10.0, -maxf(0.0, cos(_phase) * foot) * 5.0)
+			draw_texture_rect_region(_sheet, Rect2(corner + offset, size), boots, Color(0.72, 0.72, 0.78) if foot < 0.0 else Color.WHITE)
+	else:
+		var half := Vector2(0.5, 1.0)
+		for foot in 2:
+			var lift := maxf(0.0, step * (1.0 if foot == 0 else -1.0)) * 6.0
+			draw_texture_rect_region(_sheet, Rect2(corner + Vector2(foot * size.x * 0.5, -lift), size * half),
+					Rect2(boots.position + Vector2(foot * cell.x * 0.5, 0), cell * half))
+	# El cuerpo se inclina al correr, se balancea al caminar y se aplasta aturdido.
+	var lean := 0.0
+	if moving:
+		lean = (0.12 if participant.running else 0.05) if view == View.SIDE else step * 0.05
+	var squash := Vector2(1.0, 1.0 + sin(_time * 2.5) * 0.012)
+	if participant.is_stunned():
+		squash = Vector2(1.08, 0.88)
+		lean = sin(_time * 6.0) * 0.06
+	var hips := SPRITE_HEIGHT * HIPS
+	draw_set_transform(Vector2(0, corner.y + hips + minf(bounce, 0.0) * 0.6), lean * flip, Vector2(flip, 1.0) * squash)
+	draw_texture_rect_region(_sheet, Rect2(Vector2(corner.x, -hips), size), Rect2(Vector2(cell.x * view, 0), cell))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_provisional(s: CharacterStats, moving: bool, bounce: float) -> void:
 	# Pies.
 	var swing := sin(_phase) * 9.0 if moving else 0.0
 	var side := Vector2(-_look.y, _look.x) * 9.0
@@ -59,14 +117,17 @@ func _draw() -> void:
 	_draw_head(s, Vector2(_look.x * 4.0, -16.0 + bounce))
 	if _look.y <= -0.3:
 		_blob(tail + Vector2(0, 6), 9.0, s.fur)
+
+
+func _draw_effects() -> void:
 	if participant.is_immune():
-		var pulse := 40.0 + sin(_time * 8.0) * 2.0
-		draw_circle(Vector2(0, -6), pulse, Color(0.45, 0.85, 1.0, 0.22), true, -1.0, true)
-		draw_arc(Vector2(0, -6), pulse, 0, TAU, 40, Color(0.75, 0.95, 1.0, 0.95), 4.0, true)
+		var pulse := (52.0 if _sheet else 40.0) + sin(_time * 8.0) * 2.0
+		draw_circle(Vector2(0, -12 if _sheet else -6), pulse, Color(0.45, 0.85, 1.0, 0.22), true, -1.0, true)
+		draw_arc(Vector2(0, -12 if _sheet else -6), pulse, 0, TAU, 40, Color(0.75, 0.95, 1.0, 0.95), 4.0, true)
 	if participant.is_stunned():
 		for i in 3:
 			var a := _time * 5.0 + i * TAU / 3.0
-			_star(Vector2(cos(a) * 26.0, -46.0 + sin(a) * 8.0), 8.0)
+			_star(Vector2(cos(a) * 26.0, (-64.0 if _sheet else -46.0) + sin(a) * 8.0), 8.0)
 
 
 func _draw_head(s: CharacterStats, at: Vector2) -> void:

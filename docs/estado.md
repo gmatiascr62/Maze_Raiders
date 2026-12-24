@@ -51,6 +51,12 @@ simulación, semifinales, premiación e historial, cerrando la app a mitad de pa
 En 3 ligas completas entre bots (30 partidas por personaje) hubo entre 5 y 14
 victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste fino.
 
+## Fase 4: presentación (en curso)
+
+- Arte final integrado: Cerebro. Los demás siguen con dibujo provisional.
+- Para sumar un personaje: `python3 tools/import_character.py <id> <lámina>`, con una
+  lámina de tres vistas (frente, perfil derecho, espalda) y fondo transparente.
+
 ## Decisiones
 
 - El segundo y tercer puesto del podio se ordenan por la clasificación de la liga.

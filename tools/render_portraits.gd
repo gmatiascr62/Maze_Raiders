@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for stats in CharacterDatabase.get_all():
-		if FROM_ART.has(stats.id):
+		if FROM_ART.has(stats.id) or ResourceLoader.exists(CharacterView.SHEET_PATH % stats.id):
 			continue
 		var viewport := SubViewport.new()
 		viewport.size = Vector2i(160, 160)
