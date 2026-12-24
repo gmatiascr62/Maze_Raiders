@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/joker_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/erratic.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"joker"
+display_name = "Joker"
+animal_key = "ANIMAL_MONKEY"
+specialty_key = "SPEC_TRICKS"
+speed = 50.0
+acceleration = 56.0
+stamina = 46.0
+orientation = 46.0
+strategy = 52.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.478, 0.290, 0.165, 1)
+fur_light = Color(0.941, 0.784, 0.596, 1)
+fur_dark = Color(0.239, 0.133, 0.063, 1)
+clothes = Color(0.557, 0.208, 0.788, 1)
+ears = 0
+pattern = 3

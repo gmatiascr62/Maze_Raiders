@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"zorro"
 display_name = "Zorro"
 animal_key = "ANIMAL_FOX"
+specialty_key = "SPEC_STRATEGY"
 speed = 48.0
 acceleration = 54.0
 stamina = 42.0

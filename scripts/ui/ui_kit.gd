@@ -63,3 +63,21 @@ static func apply_safe_area(control: Control) -> void:
 
 static func format_time(seconds: float) -> String:
 	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]
+
+
+## Retrato cuadrado de un personaje.
+static func portrait(stats: CharacterStats, side: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = stats.portrait
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.mouse_filter = Control.MOUSE_FILTER_PASS
+	return rect
+
+
+static func panel(fill: Color, border: Color = PlayerColors.INK) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(fill, 16, border, 3))
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	return p

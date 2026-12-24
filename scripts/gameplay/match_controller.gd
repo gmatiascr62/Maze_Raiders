@@ -4,6 +4,8 @@ extends Node2D
 ## su estado en las vistas.
 
 const RESULT_DELAY := 1.6
+## Tiempo por fotograma dedicado a reconstruir una partida interrumpida.
+const REPLAY_BUDGET_MSEC := 25
 
 var session: MatchSession
 
@@ -16,7 +18,12 @@ var session: MatchSession
 
 var _views: Array[CharacterView] = []
 var _gate_views: Array[GateView] = []
+## Índice del usuario, o -1 en modo espectador.
 var _human: int
+var _log := InputLog.new()
+var _ready_to_play: bool = false
+var _speed: int = 1
+var _followed: int = -1
 
 
 func _ready() -> void:
@@ -35,42 +42,118 @@ func _ready() -> void:
 		view.setup(p, PlayerColors.ALL[p.index], p.index == _human)
 		_actors.add_child(view)
 		_views.append(view)
-	_hud.setup(sim, _human)
 	_hud.controls.pause_pressed.connect(_pause)
 	_hud.resume_requested.connect(_resume)
-	_hud.restart_requested.connect(GameManager.start_match)
-	_hud.menu_requested.connect(GameManager.go_to_menu)
+	_hud.next_requested.connect(_on_next)
+	_hud.menu_requested.connect(_leave)
+	_hud.speed_changed.connect(func(speed: int) -> void: _speed = speed)
+	_hud.camera_changed.connect(func(index: int) -> void: _followed = index)
+	_hud.skip_requested.connect(_skip)
+	_hud.setup(sim, _human)
+	if GameManager.mode == GameManager.Mode.CHAMPIONSHIP:
+		await _restore()
 	sim.treasure_picked.connect(_on_picked)
 	sim.treasure_stolen.connect(_on_stolen)
 	sim.finished.connect(_on_finished)
+	_ready_to_play = true
 	_sync(0.0)
 	_camera.reset_smoothing()
-	_hud.show_message(tr("MSG_START"))
+	if _human >= 0:
+		_hud.show_message(tr("MSG_START"))
+	if sim.is_finished():
+		_on_finished(sim.winner)
+	elif sim.ticks > 0:
+		# Se retoma en pausa para dar tiempo a ubicarse.
+		_pause()
 
 
 func _physics_process(delta: float) -> void:
-	if not session.sim.is_finished():
-		session.step(_hud.controls.command())
+	if not _ready_to_play:
+		return
+	for i in _speed:
+		if session.sim.is_finished():
+			break
+		if _human >= 0:
+			session.step(_log.push(_hud.controls.command()))
+		else:
+			session.step()
 	_sync(delta)
 
 
 func _notification(what: int) -> void:
 	# Android: al perder el foco o tocar "atrás" la partida queda en pausa.
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if is_node_ready():
+		if _ready_to_play:
 			_pause()
+			_suspend()
 
 
 func _sync(delta: float) -> void:
 	var sim := session.sim
 	for view in _views:
 		view.position = view.participant.position
-	_camera.position = sim.participants[_human].position
+	_update_camera()
 	_treasure.position = sim.treasure_position
 	if sim.carrier != MatchSim.NOBODY:
 		_treasure.position += Vector2(0, -62)
-	_gate_views[_human].highlighted = sim.carrier == _human
+	if _human >= 0:
+		_gate_views[_human].highlighted = sim.carrier == _human
 	_hud.refresh(delta)
+
+
+func _update_camera() -> void:
+	var target := _human if _human >= 0 else _followed
+	if target >= 0:
+		_camera.zoom = Vector2.ONE
+		_camera.position = session.sim.participants[target].position
+		return
+	var area := session.maze.pixel_size()
+	var view := get_viewport_rect().size
+	_camera.zoom = Vector2.ONE * minf(view.x / area.x, (view.y - 150.0) / area.y)
+	_camera.position = area * 0.5
+
+
+## Rehace la partida oficial interrumpida repitiendo los movimientos guardados.
+func _restore() -> void:
+	_log = GameManager.suspended_log()
+	if _log.total_ticks() == 0:
+		return
+	_hud.set_loading(true)
+	while not _log.replay(session, REPLAY_BUDGET_MSEC):
+		await get_tree().process_frame
+	_hud.set_loading(false)
+
+
+func _suspend() -> void:
+	if GameManager.mode == GameManager.Mode.CHAMPIONSHIP and not session.sim.is_finished():
+		GameManager.suspend_match(_log)
+
+
+func _leave() -> void:
+	_suspend()
+	GameManager.go_to("menu" if GameManager.mode == GameManager.Mode.QUICK else "hub")
+
+
+func _on_next() -> void:
+	if GameManager.mode == GameManager.Mode.QUICK:
+		GameManager.start_quick()
+	else:
+		GameManager.go_to("hub")
+
+
+## Termina la partida observada sin dibujarla, repartida en fotogramas.
+func _skip() -> void:
+	if session.sim.is_finished() or not _ready_to_play:
+		return
+	_ready_to_play = false
+	_hud.set_loading(true)
+	while not session.sim.is_finished():
+		var start := Time.get_ticks_msec()
+		while not session.sim.is_finished() and Time.get_ticks_msec() - start < REPLAY_BUDGET_MSEC:
+			session.step()
+		await get_tree().process_frame
+	_hud.set_loading(false)
+	_ready_to_play = true
 
 
 func _pause() -> void:
@@ -98,7 +181,7 @@ func _on_stolen(thief: int, victim: int) -> void:
 	elif thief == _human:
 		var recovered := session.sim.participants[_human].picked_first or session.sim.participants[_human].steals > 1
 		_hud.show_message(tr("MSG_RECOVERED" if recovered else "MSG_STOLE") + " " + tr("MSG_RETURN"), 3.0)
-	elif not session.sim.participants[_human].is_stunned():
+	elif _human < 0 or not session.sim.participants[_human].is_stunned():
 		_show_rival_has(thief)
 
 
@@ -108,6 +191,12 @@ func _show_rival_has(index: int) -> void:
 
 func _on_finished(winner: int) -> void:
 	_views[winner].victorious = true
-	_hud.show_message(tr("RESULT_VICTORY" if winner == _human else "RESULT_DEFEAT"), RESULT_DELAY)
+	var official := GameManager.mode != GameManager.Mode.QUICK
+	if official:
+		GameManager.complete(GameManager.fixture, MatchResult.from_sim(session.sim))
+	if _human >= 0:
+		_hud.show_message(tr("RESULT_VICTORY" if winner == _human else "RESULT_DEFEAT"), RESULT_DELAY)
+	else:
+		_hud.show_message(tr("RESULT_WINNER").format({"name": session.sim.participants[winner].stats.display_name}), RESULT_DELAY)
 	await get_tree().create_timer(RESULT_DELAY).timeout
-	_hud.show_result()
+	_hud.show_result(official)

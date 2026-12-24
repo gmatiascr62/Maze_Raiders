@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/puas_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/balanced.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"puas"
+display_name = "Púas"
+animal_key = "ANIMAL_HEDGEHOG"
+specialty_key = "SPEC_REFLEXES"
+speed = 50.0
+acceleration = 66.0
+stamina = 44.0
+orientation = 46.0
+strategy = 44.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.659, 0.482, 0.322, 1)
+fur_light = Color(0.961, 0.863, 0.737, 1)
+fur_dark = Color(0.310, 0.220, 0.149, 1)
+clothes = Color(0.910, 0.263, 0.576, 1)
+ears = 3
+pattern = 5

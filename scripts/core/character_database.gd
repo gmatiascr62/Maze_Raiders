@@ -1,8 +1,12 @@
 class_name CharacterDatabase
 extends RefCounted
-## Plantilla disponible. La fase 4 la amplía a los 21 personajes.
+## Los 21 personajes del campeonato, todos disponibles desde el comienzo.
 
-const IDS: Array[StringName] = [&"max", &"flash", &"zorro"]
+const IDS: Array[StringName] = [
+	&"max", &"flash", &"zorro", &"cerebro", &"sombra", &"toro", &"turbo",
+	&"ninja", &"rocky", &"loco", &"fantasma", &"rayo", &"tanque", &"joker",
+	&"pixel", &"cobra", &"puas", &"dante", &"rex", &"titan", &"scout",
+]
 
 
 static func get_character(id: StringName) -> CharacterStats:

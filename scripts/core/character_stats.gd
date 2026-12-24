@@ -2,12 +2,13 @@ class_name CharacterStats
 extends Resource
 ## Ficha de un personaje. Los atributos físicos rigen igual para humanos y bots.
 
-enum Ears { ROUND, POINTED }
-enum Pattern { NONE, MASK, SPOTS, MUZZLE }
+enum Ears { ROUND, POINTED, LONG, NONE, HORNS, HORN, TUFTS, FLOPPY, BIG }
+enum Pattern { NONE, MASK, SPOTS, MUZZLE, MANE, SPIKES, BEAK, SNOUT, SLIT }
 
 @export var id: StringName
 @export var display_name: String
 @export var animal_key: String
+@export var specialty_key: String
 
 @export_group("Atributos físicos")
 @export_range(0, 100) var speed: float = 50.0

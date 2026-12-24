@@ -2,6 +2,7 @@ extends SceneTree
 ## Pruebas sin dependencias. Uso: godot --headless --path . -s tests/run_tests.gd
 ## Filtros opcionales tras "--": only=<texto> o skip=<texto> eligen pruebas por
 ## nombre; stats=<0-3> (con matches=<n>) imprime solo el equilibrio de ese tamaño.
+## league=<semilla> count=<n> juega ligas completas e imprime cada personaje.
 ## tests/run_all.sh reparte todo en procesos paralelos.
 
 const SIZES := [MazeSize.Tier.SMALL, MazeSize.Tier.MEDIUM, MazeSize.Tier.LARGE, MazeSize.Tier.GIANT]
@@ -15,6 +16,10 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.split("=")
 		options[parts[0]] = parts[1] if parts.size() > 1 else ""
+	if options.has("league"):
+		_print_league(int(options["league"]), int(options.get("count", "1")))
+		quit()
+		return
 	if options.has("stats"):
 		_print_stats(int(options["stats"]), int(options.get("matches", "20")))
 		quit()
@@ -340,13 +345,165 @@ func test_match_is_reproducible() -> void:
 
 func test_translations_are_complete() -> void:
 	var file := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
+	var keys := {}
 	while not file.eof_reached():
 		var row := file.get_csv_line()
 		if row.size() > 1:
-			check(row.size() == 5 and not row.has(""), "traducción incompleta: %s" % row[0])
+			check(row.size() == 5 and not row.has("") and not keys.has(row[0]), "traducción incompleta: %s" % row[0])
+			keys[row[0]] = true
+	for stats in CharacterDatabase.get_all():
+		check(keys.has(stats.animal_key) and keys.has(stats.specialty_key), "faltan textos de %s" % stats.id)
+	# Toda clave usada en el código debe existir.
+	var regex := RegEx.create_from_string("\"([A-Z]+(?:_[A-Z]+)+)\"")
+	for folder: String in ["ui", "gameplay"]:
+		for name in DirAccess.get_files_at("res://scripts/%s" % folder):
+			if name.ends_with(".gd"):
+				for found in regex.search_all(FileAccess.get_file_as_string("res://scripts/%s/%s" % [folder, name])):
+					check(keys.has(found.get_string(1)), "clave sin traducir: %s" % found.get_string(1))
+
+
+# --- Campeonato ---
+
+func test_characters_share_budget() -> void:
+	var ids := {}
+	for stats in CharacterDatabase.get_all():
+		ids[stats.id] = true
+		check(is_equal_approx(stats.attribute_total(), 250.0), "%s no respeta el presupuesto" % stats.id)
+		check(stats.personality != null and stats.portrait != null and stats.specialty_key != "", "%s incompleto" % stats.id)
+	check(ids.size() == 21, "no hay 21 personajes")
+
+
+func test_schedule_meets_every_pair_once() -> void:
+	for s in 50:
+		var errors := LeagueSchedule.validate(LeagueSchedule.build(s))
+		check(errors.is_empty(), "calendario %d inválido: %s" % [s, errors])
+	var broken := LeagueSchedule.build(1)
+	broken[0][0][0] = broken[0][1][0]
+	check(not LeagueSchedule.validate(broken).is_empty(), "aceptó un calendario roto")
+
+
+func test_points_and_single_steal_bonus() -> void:
+	var result := _result(0, 0, [4, 1, 0], 30.0)
+	check(result.points_of(0) == 8 and result.points_of(1) == 1 and result.points_of(2) == 0, "puntuación incorrecta")
+
+
+func test_tiebreakers() -> void:
+	var base := {"points": 20, "wins": 3, "steals": 5, "win_seconds": 100.0, "draw": 7}
+	for change: Array in [["points", 21], ["wins", 4], ["steals", 6], ["win_seconds", 90.0], ["draw", 6]]:
+		var better := Standing.new()
+		var worse := Standing.new()
+		for field: String in base:
+			better.set(field, base[field])
+			worse.set(field, base[field])
+		better.set(change[0], change[1])
+		check(Standing.is_better(better, worse) and not Standing.is_better(worse, better), "desempate por %s" % change[0])
+
+
+func test_full_season_flow() -> void:
+	var season := TournamentSeason.create(1, 77, &"max", BotDifficulty.Level.NORMAL)
+	var history := CareerHistory.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var guard := 0
+	while season.stage != TournamentSeason.Stage.FINISHED and guard < 200:
+		guard += 1
+		if season.stage == TournamentSeason.Stage.SEMIFINAL and season.pending_fixtures().size() == 3:
+			var table := season.standings()
+			var expected := [[0, 5, 8], [1, 4, 7], [2, 3, 6]]
+			for slot in 3:
+				for i in 3:
+					check(season.current_fixtures()[slot].ids[i] == table[expected[slot][i]].id, "cruce de semifinal")
+			for row in table:
+				check(row.played == 10, "%s no jugó 10 partidas" % row.id)
+		var fixture := season.pending_fixtures()[0]
+		var result := _result(rng.randi_range(0, 2), rng.randi_range(0, 2), [rng.randi_range(0, 2), 0, 1], rng.randf() * 90.0 + 10.0)
+		check(season.record(fixture, result), "no registró una partida pendiente")
+		history.register(season, fixture)
+		check(not season.record(fixture, result), "registró dos veces la misma partida")
+	check(guard == 74, "la temporada tuvo %d partidas" % guard)
+	check(season.champion() == season.fixtures[-1].winner_id() and season.champion() != &"", "sin campeón")
+	check(history.champions.size() == 1 and history.of(season.champion())["titles"] == 1, "historial sin campeón")
+	check(history.player["played"] >= 10, "historial del usuario incompleto")
+	# Ida y vuelta por JSON.
+	var copy := TournamentSeason.from_dict(JSON.parse_string(JSON.stringify(season.to_dict())))
+	check(copy.champion() == season.champion() and copy.standings()[0].id == season.standings()[0].id, "la temporada no se restaura")
+	var past := CareerHistory.from_dict(JSON.parse_string(JSON.stringify(history.to_dict(), "", true, true)))
+	check(past.of(&"flash") == history.of(&"flash") and past.champions == history.champions, "el historial no se restaura")
+
+
+func test_watched_equals_simulated() -> void:
+	var season := TournamentSeason.create(1, 9, &"max", BotDifficulty.Level.NORMAL)
+	for fixture in season.current_fixtures().slice(0, 3):
+		var simulated := MatchRunner.official_result(season.settings_for(fixture))
+		var settings := season.settings_for(fixture)
+		settings.human_index = -1
+		var watched := MatchSession.new(settings)
+		for i in 500:
+			watched.step()
+		MatchRunner.finish(watched)
+		check(MatchResult.from_sim(watched.sim).to_dict() == simulated.to_dict(), "observar cambia el resultado")
+
+
+func test_interrupted_match_is_restored() -> void:
+	var settings := _settings(21, MazeSize.Tier.SMALL)
+	settings.human_index = 0
+	var original := MatchSession.new(settings)
+	var log := InputLog.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	var command := MoveCommand.new()
+	for i in 900:
+		if i % 25 == 0:
+			command = MoveCommand.new(Vector2.from_angle(rng.randf() * TAU) * rng.randf(), rng.randf() < 0.5)
+		original.step(log.push(command))
+	var restored := MatchSession.new(settings)
+	var saved := InputLog.from_dict(JSON.parse_string(JSON.stringify(log.to_dict())))
+	while not saved.replay(restored, 5):
+		pass
+	check(restored.sim.ticks == original.sim.ticks, "duración distinta al restaurar")
+	for i in 3:
+		check(restored.sim.participants[i].position == original.sim.participants[i].position, "posición distinta al restaurar")
+	check(restored.sim.carrier == original.sim.carrier, "portador distinto al restaurar")
+
+
+func test_save_recovers_from_damage() -> void:
+	var store := SaveStore.new("user://test_save.json")
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(store.path + suffix)
+	check(store.read().is_empty(), "leyó un guardado inexistente")
+	check(store.write({"value": 1}) and store.write({"value": 2}), "no pudo guardar")
+	check(store.read()["value"] == 2 and not store.recovered, "no leyó lo último")
+	var file := FileAccess.open(store.path, FileAccess.WRITE)
+	file.store_string("{\"version\":1,\"body\":\"cort")
+	file.close()
+	check(store.read()["value"] == 1 and store.recovered, "no usó el respaldo")
+	check(store.write({"value": 3}) and store.read()["value"] == 3, "no volvió a guardar")
+	DirAccess.remove_absolute(store.path)
+	check(store.read()["value"] == 1, "el respaldo sano se pisó con datos rotos")
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(store.path + suffix)
 
 
 # --- Utilidades ---
+
+func _result(winner: int, first_pick: int, steals: Array, seconds: float) -> MatchResult:
+	var result := MatchResult.new()
+	result.winner = winner
+	result.first_pick = first_pick
+	result.steals.assign(steals)
+	result.seconds = seconds
+	return result
+
+
+## Informe por personaje: juega `count` ligas completas entre bots.
+func _print_league(first_seed: int, count: int) -> void:
+	for s in range(first_seed, first_seed + count):
+		var season := TournamentSeason.create(1, s, &"max", BotDifficulty.Level.NORMAL)
+		for fixture in season.fixtures.slice(0, 70):
+			season.record(fixture, MatchRunner.official_result(season.settings_for(fixture)))
+		for row in season.standings():
+			print("LIGA %s %d %d %d" % [row.id, row.wins, row.points, row.steals])
+
 
 func _check_bots_finish(tier: int) -> void:
 	for level in 3:
@@ -363,13 +520,17 @@ func _settings(seed_value: int, tier: int, level: int = 1) -> MatchSettings:
 	settings.seed_value = seed_value
 	settings.tier = tier as MazeSize.Tier
 	settings.difficulty = level as BotDifficulty.Level
-	settings.characters = CharacterDatabase.get_all()
+	settings.characters = _trio()
 	return settings
+
+
+func _trio() -> Array[CharacterStats]:
+	return CharacterDatabase.get_all().slice(0, 3)
 
 
 func _sim(seed_value: int = 1) -> MatchSim:
 	return MatchSim.new(MazeGenerator.generate(seed_value, Vector2i(13, 9)),
-			CharacterDatabase.get_all(), BalanceConfig.new())
+			_trio(), BalanceConfig.new())
 
 
 ## Portador en la sala central; los otros dos siguen en sus entradas.

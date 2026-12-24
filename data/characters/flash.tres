@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"flash"
 display_name = "Flash"
 animal_key = "ANIMAL_CHEETAH"
+specialty_key = "SPEC_SPEED"
 speed = 72.0
 acceleration = 50.0
 stamina = 38.0

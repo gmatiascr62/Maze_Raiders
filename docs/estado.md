@@ -23,7 +23,7 @@ segura, y suspensión y botón "atrás" de Android.
 Implementado y con pruebas:
 
 - Personalidades (`data/personalities`): equilibrada, agresiva, estratégica,
-  prudente y exploradora. Las dos últimas aún no tienen personaje asignado.
+  prudente, exploradora e imprevisible.
 - Emboscadas sobre la ruta probable del portador, según los pasillos recordados.
 - Evasión de rivales al llevar el tesoro y administración de la resistencia.
 - Olvido, errores de rumbo y reacción según la dificultad. Un bot difícil gana cerca
@@ -32,8 +32,28 @@ Implementado y con pruebas:
 En las simulaciones de equilibrio terminaron todas las partidas y ningún personaje
 domina. La muestra en laberintos gigantes es chica (6 por nivel).
 
+## Fase 3: campeonato
+
+Implementado y con pruebas:
+
+- Los 21 personajes, con presupuesto igual de atributos (250). "Sonic" pasó a "Púas".
+- Calendario de Kirkman validado: 10 jornadas y cada pareja se cruza una sola vez.
+- Puntuación, desempates, semifinales, final, historial permanente y guardado
+  versionado con suma de control, escritura segura y respaldo.
+- Observar o simular una partida da exactamente el mismo resultado, y un resultado
+  registrado no se puede repetir.
+- Una partida oficial interrumpida se retoma en el punto exacto: se guardan los
+  movimientos y se vuelve a jugar. Si cambió la versión del juego, empieza de nuevo.
+
+Revisado en PC recorriendo las pantallas reales: selección, jornada, espectador,
+simulación, semifinales, premiación e historial, cerrando la app a mitad de partida.
+
+En 3 ligas completas entre bots (30 partidas por personaje) hubo entre 5 y 14
+victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste fino.
+
 ## Decisiones
 
+- El segundo y tercer puesto del podio se ordenan por la clasificación de la liga.
 - Tiempos de inmunidad y aturdimiento según `Prompt_maestro` (3 s), no según la
   imagen de referencia (2 s y 1,5 s). Se ajustan en `balance.tres`.
 - Si el portador llega a su base en el mismo tick en que lo tocan, gana.
@@ -45,10 +65,10 @@ domina. La muestra en laberintos gigantes es chica (6 por nivel).
 
 - Duraciones: entre bots, la mediana ronda 30 s (pequeño), 45 s (mediano), 60 s
   (grande) y 2-5 min (gigante), por debajo del objetivo de la imagen de referencia.
-- Personajes y castillo provisionales; faltan 18 personajes, sus animaciones y 5
-  ambientaciones (fase 4).
-- Campeonato, guardado y espectador (fase 3). Audio y tutorial (fase 4).
+- Personajes y castillo provisionales; faltan arte y animaciones finales,
+  descripciones y 5 ambientaciones, con su sorteo por jornada (fase 4).
+- Audio, tutorial y configuración (fase 4).
 - Publicidad, compras, firma de producción y AAB (fase 5).
-- Cambiar "Sonic" y revisar "Joker" antes de publicar.
+- Revisar el nombre "Joker" antes de publicar.
 - Confirmar el identificador `com.gmatiascr62.mazeraiders`: no puede cambiarse una
   vez publicado.

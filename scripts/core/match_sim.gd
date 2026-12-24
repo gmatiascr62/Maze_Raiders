@@ -81,8 +81,11 @@ func step(commands: Array[MoveCommand]) -> void:
 
 ## Radar del participante, o null mientras está aturdido.
 func radar_for(index: int) -> RadarSnapshot:
-	if participants[index].is_stunned():
-		return null
+	return null if participants[index].is_stunned() else snapshot()
+
+
+## Posiciones de todos. Para participantes debe usarse radar_for().
+func snapshot() -> RadarSnapshot:
 	var snap := RadarSnapshot.new()
 	snap.area = maze.pixel_size()
 	for p in participants:

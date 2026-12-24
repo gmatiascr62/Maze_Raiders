@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/pixel_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/explorer.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"pixel"
+display_name = "Pixel"
+animal_key = "ANIMAL_MOUSE"
+specialty_key = "SPEC_MEMORY"
+speed = 48.0
+acceleration = 56.0
+stamina = 40.0
+orientation = 68.0
+strategy = 38.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.722, 0.722, 0.769, 1)
+fur_light = Color(0.965, 0.835, 0.863, 1)
+fur_dark = Color(0.416, 0.416, 0.471, 1)
+clothes = Color(0.098, 0.710, 0.647, 1)
+ears = 8
+pattern = 0

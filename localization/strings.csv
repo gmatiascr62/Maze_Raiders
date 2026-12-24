@@ -36,3 +36,89 @@ BTN_MENU,Menú,Menu,Menu,Menu
 PAUSE_TITLE,Pausa,Paused,Pausa,Pausa
 BTN_RESUME,Continuar,Resume,Continua,Continuar
 PAUSE_SEED,Semilla,Seed,Seme,Semente
+ANIMAL_OWL,Búho,Owl,Gufo,Coruja
+ANIMAL_PANTHER,Pantera,Panther,Pantera,Pantera
+ANIMAL_BULL,Toro,Bull,Toro,Touro
+ANIMAL_HARE,Liebre,Hare,Lepre,Lebre
+ANIMAL_BLACK_CAT,Gato negro,Black cat,Gatto nero,Gato preto
+ANIMAL_BEAR,Oso,Bear,Orso,Urso
+ANIMAL_HYENA,Hiena,Hyena,Iena,Hiena
+ANIMAL_CHAMELEON,Camaleón,Chameleon,Camaleonte,Camaleão
+ANIMAL_SQUIRREL,Ardilla,Squirrel,Scoiattolo,Esquilo
+ANIMAL_RHINO,Rinoceronte,Rhino,Rinoceronte,Rinoceronte
+ANIMAL_MONKEY,Mono,Monkey,Scimmia,Macaco
+ANIMAL_MOUSE,Ratón,Mouse,Topo,Rato
+ANIMAL_SNAKE,Serpiente,Snake,Serpente,Cobra
+ANIMAL_HEDGEHOG,Erizo,Hedgehog,Riccio,Ouriço
+ANIMAL_WOLF,Lobo,Wolf,Lupo,Lobo
+ANIMAL_DOG,Perro,Dog,Cane,Cachorro
+ANIMAL_LION,León,Lion,Leone,Leão
+ANIMAL_MEERKAT,Suricata,Meerkat,Suricato,Suricato
+SPEC_SPEED,Velocidad,Speed,Velocità,Velocidade
+SPEC_ORIENTATION,Orientación,Navigation,Orientamento,Orientação
+SPEC_AMBUSH,Emboscadas,Ambushes,Imboscate,Emboscadas
+SPEC_AGGRESSION,Agresividad,Aggression,Aggressività,Agressividade
+SPEC_ACCELERATION,Aceleración,Acceleration,Accelerazione,Aceleração
+SPEC_EVASION,Evasión,Evasion,Evasione,Evasão
+SPEC_BALANCE,Equilibrio,Balance,Equilibrio,Equilíbrio
+SPEC_CHAOS,Imprevisibilidad,Unpredictability,Imprevedibilità,Imprevisibilidade
+SPEC_ESCAPE,Escapatoria,Escape,Fuga,Fuga
+SPEC_STRATEGY,Estrategia,Strategy,Strategia,Estratégia
+SPEC_EXPLORATION,Exploración,Exploration,Esplorazione,Exploração
+SPEC_STAMINA,Resistencia,Stamina,Resistenza,Resistência
+SPEC_TRICKS,Engaños,Tricks,Inganni,Truques
+SPEC_MEMORY,Memoria,Memory,Memoria,Memória
+SPEC_INTERCEPTION,Intercepción,Interception,Intercettazione,Interceptação
+SPEC_REFLEXES,Reflejos,Reflexes,Riflessi,Reflexos
+SPEC_PATIENCE,Paciencia,Patience,Pazienza,Paciência
+SPEC_PURSUIT,Persecución,Pursuit,Inseguimento,Perseguição
+SPEC_REGULARITY,Regularidad,Consistency,Regolarità,Regularidade
+SPEC_ALL_ROUND,Habilidad general,All-round skill,Abilità generale,Habilidade geral
+SPEC_VERSATILITY,Versatilidad,Versatility,Versatilità,Versatilidade
+STAT_ORIENTATION,Orientación,Navigation,Orientamento,Orientação
+STAT_STRATEGY,Estrategia,Strategy,Strategia,Estratégia
+STAT_SPECIALTY,Especialidad,Specialty,Specialità,Especialidade
+STAT_AI_NOTE,Orientación y estrategia solo influyen cuando lo controla la computadora.,Navigation and strategy only matter when the computer is in control.,Orientamento e strategia contano solo quando gioca il computer.,Orientação e estratégia só contam quando o computador controla.
+MENU_CONTINUE,Continuar campeonato,Continue championship,Continua campionato,Continuar campeonato
+MENU_NEW_CHAMPIONSHIP,Nuevo campeonato,New championship,Nuovo campionato,Novo campeonato
+MENU_CHARACTERS,Personajes,Characters,Personaggi,Personagens
+MENU_HISTORY,Historial y récords,History and records,Storico e record,Histórico e recordes
+CONFIRM_REPLACE,"Ya tenés un campeonato en curso. Si empezás otro, vas a perder su avance. El historial se conserva.",You already have a championship in progress. Starting another one will discard it. Your history is kept.,Hai già un campionato in corso. Iniziandone un altro perderai i progressi. Lo storico resta.,"Você já tem um campeonato em andamento. Se começar outro, perderá o progresso. O histórico é mantido."
+CONFIRM_REPLACE_YES,Empezar otro,Start another,Iniziane un altro,Começar outro
+BTN_CANCEL,Cancelar,Cancel,Annulla,Cancelar
+BTN_CONTINUE,Continuar,Continue,Continua,Continuar
+BTN_PLAY_MATCH,Jugar mi partida,Play my match,Gioca la mia partita,Jogar minha partida
+BTN_RESUME_MATCH,Retomar mi partida,Resume my match,Riprendi la mia partita,Retomar minha partida
+BTN_SIMULATE_REST,Simular lo que falta,Simulate the rest,Simula il resto,Simular o restante
+BTN_WATCH,Ver,Watch,Guarda,Assistir
+BTN_SIMULATE,Simular,Simulate,Simula,Simular
+SIMULATING,Simulando…,Simulating…,Simulazione…,Simulando…
+LOADING,Cargando…,Loading…,Caricamento…,Carregando…
+SEASON,Temporada,Season,Stagione,Temporada
+STAGE_ROUND,Jornada,Round,Giornata,Rodada
+STAGE_SEMIFINAL,Semifinales,Semifinals,Semifinali,Semifinais
+STAGE_FINAL,Gran final,Grand final,Gran finale,Grande final
+ELIMINATED,Quedaste eliminado. Podés ver o simular lo que falta.,You were eliminated. You can watch or simulate the rest.,Sei stato eliminato. Puoi guardare o simulare il resto.,Você foi eliminado. Pode assistir ou simular o restante.
+TABLE_P,PJ,MP,G,J
+TABLE_W,V,W,V,V
+TABLE_F,1°,1st,1°,1°
+TABLE_S,R,S,F,R
+TABLE_POINTS,Pts,Pts,Pt,Pts
+TABLE_LEGEND,"PJ jugadas · V victorias · 1° primeras recogidas · R robos · En verde, clasifican",MP played · W wins · 1st first pickups · S steals · Green qualifies,"G giocate · V vittorie · 1° prime raccolte · F furti · In verde, qualificati","J jogos · V vitórias · 1° primeiras coletas · R roubos · Em verde, classificados"
+TABLE_PLAYED,Jugadas,Played,Giocate,Jogos
+TABLE_WINS,Victorias,Wins,Vittorie,Vitórias
+TABLE_PICKS,Primeras recogidas,First pickups,Prime raccolte,Primeiras coletas
+TABLE_STEALS,Robos,Steals,Furti,Roubos
+HIST_SEASONS,Temporadas,Seasons,Stagioni,Temporadas
+HIST_TITLES,Títulos,Titles,Titoli,Títulos
+HIST_FINALS,Finales,Finals,Finali,Finais
+HIST_LOSSES,Derrotas,Losses,Sconfitte,Derrotas
+HIST_STREAK,Mejor racha,Best streak,Miglior serie,Melhor sequência
+HIST_BEST_TIME,Mejor tiempo,Best time,Miglior tempo,Melhor tempo
+HIST_CHAMPIONS,Campeones,Champions,Campioni,Campeões
+HIST_EMPTY,Todavía no hay campeones,No champions yet,Ancora nessun campione,Ainda não há campeões
+CEREMONY_CHAMPION,¡{name} es el campeón!,{name} is the champion!,{name} è il campione!,{name} é o campeão!
+CEREMONY_YOU,¡Sos el campeón!,You are the champion!,Sei il campione!,Você é o campeão!
+CEREMONY_LEAGUE,En la liga,In the league,In campionato,Na liga
+SPEC_VIEW_ALL,Laberinto,Full maze,Labirinto,Labirinto
+SPEC_SKIP,Ir al resultado,Skip to result,Vai al risultato,Ir ao resultado

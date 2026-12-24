@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/sombra_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/strategic.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"sombra"
+display_name = "Sombra"
+animal_key = "ANIMAL_PANTHER"
+specialty_key = "SPEC_AMBUSH"
+speed = 52.0
+acceleration = 56.0
+stamina = 40.0
+orientation = 44.0
+strategy = 58.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.239, 0.227, 0.322, 1)
+fur_light = Color(0.420, 0.404, 0.541, 1)
+fur_dark = Color(0.090, 0.082, 0.122, 1)
+clothes = Color(0.541, 0.169, 0.886, 1)
+ears = 0
+pattern = 0

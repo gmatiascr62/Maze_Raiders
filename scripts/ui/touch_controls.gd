@@ -12,6 +12,8 @@ const PAUSE_RADIUS := 32.0
 const DEAD_ZONE := 0.15
 
 var stamina_exhausted: bool = false
+## En modo espectador solo queda el botón de pausa.
+var spectator: bool = false
 
 var _stick_finger: int = -1
 var _run_finger: int = -1
@@ -66,6 +68,8 @@ func _on_touch(finger: int, at: Vector2, pressed: bool) -> void:
 			_run_finger = -1
 	elif at.distance_to(pause_center()) <= PAUSE_RADIUS + 14.0:
 		pause_pressed.emit()
+	elif spectator:
+		return
 	elif at.distance_to(run_center()) <= RUN_RADIUS + 30.0:
 		_run_finger = finger
 	elif at.x < size.x * 0.5 and at.y > size.y * 0.3 and _stick_finger < 0:
@@ -84,6 +88,16 @@ func _update_stick(at: Vector2) -> void:
 
 
 func _draw() -> void:
+	if not spectator:
+		_draw_stick_and_run()
+	var pause := pause_center()
+	draw_circle(pause, PAUSE_RADIUS, Color(0.1, 0.07, 0.2, 0.7), true, -1.0, true)
+	draw_arc(pause, PAUSE_RADIUS, 0, TAU, 32, Color.WHITE, 3.0, true)
+	draw_rect(Rect2(pause + Vector2(-11, -12), Vector2(8, 24)), Color.WHITE)
+	draw_rect(Rect2(pause + Vector2(3, -12), Vector2(8, 24)), Color.WHITE)
+
+
+func _draw_stick_and_run() -> void:
 	var center := _stick_center if _stick_finger >= 0 else stick_rest()
 	var alpha := 0.55 if _stick_finger >= 0 else 0.35
 	draw_circle(center, STICK_RADIUS, Color(0.1, 0.07, 0.2, alpha), true, -1.0, true)
@@ -99,11 +113,6 @@ func _draw() -> void:
 	var text := tr("HUD_RUN")
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	draw_string(font, run + Vector2(-width * 0.5, 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
-	var pause := pause_center()
-	draw_circle(pause, PAUSE_RADIUS, Color(0.1, 0.07, 0.2, 0.7), true, -1.0, true)
-	draw_arc(pause, PAUSE_RADIUS, 0, TAU, 32, Color.WHITE, 3.0, true)
-	draw_rect(Rect2(pause + Vector2(-11, -12), Vector2(8, 24)), Color.WHITE)
-	draw_rect(Rect2(pause + Vector2(3, -12), Vector2(8, 24)), Color.WHITE)
 
 
 func _key(a: Key, b: Key) -> float:

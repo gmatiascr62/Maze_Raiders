@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/fantasma_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/cautious.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"fantasma"
+display_name = "Fantasma"
+animal_key = "ANIMAL_CHAMELEON"
+specialty_key = "SPEC_ESCAPE"
+speed = 46.0
+acceleration = 58.0
+stamina = 46.0
+orientation = 50.0
+strategy = 50.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.310, 0.761, 0.357, 1)
+fur_light = Color(0.788, 0.961, 0.659, 1)
+fur_dark = Color(0.114, 0.420, 0.227, 1)
+clothes = Color(0.949, 0.761, 0.188, 1)
+ears = 3
+pattern = 8

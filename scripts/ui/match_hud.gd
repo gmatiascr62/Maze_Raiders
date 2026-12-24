@@ -3,7 +3,11 @@ extends CanvasLayer
 ## Interfaz de la partida. Solo muestra información; las reglas viven en MatchSim.
 
 signal resume_requested
-signal restart_requested
+signal next_requested
+signal skip_requested
+signal speed_changed(speed: int)
+## Índice del participante a seguir, o -1 para ver el laberinto completo.
+signal camera_changed(index: int)
 signal menu_requested
 
 var controls := TouchControls.new()
@@ -21,7 +25,11 @@ var _cards: Array[PanelContainer] = []
 var _status: Array[Label] = []
 var _overlay: Control
 var _sim: MatchSim
+## Índice del usuario, o -1 en modo espectador.
 var _human: int
+var _speed_buttons: Array[Button] = []
+var _camera_buttons: Array[Button] = []
+var _loading: ColorRect
 
 
 func _ready() -> void:
@@ -34,7 +42,11 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	UiKit.apply_safe_area(_root)
-	get_viewport().size_changed.connect(UiKit.apply_safe_area.bind(_root))
+	get_viewport().size_changed.connect(_on_resized)
+
+
+func _on_resized() -> void:
+	UiKit.apply_safe_area(_root)
 
 
 func setup(sim: MatchSim, human: int) -> void:
@@ -48,6 +60,7 @@ func setup(sim: MatchSim, human: int) -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(controls)
+	controls.spectator = human < 0
 
 	_radar.human_index = human
 	_radar.fit_to(sim.maze.pixel_size())
@@ -71,13 +84,22 @@ func setup(sim: MatchSim, human: int) -> void:
 	_message.offset_top = 92
 
 	_build_cards()
-	_build_stamina()
+	if human >= 0:
+		_build_stamina()
+	else:
+		_build_spectator_bar()
 
 
 func refresh(delta: float) -> void:
+	_timer.text = UiKit.format_time(_sim.elapsed())
+	_message_left -= delta
+	_message.modulate.a = clampf(_message_left * 3.0, 0.0, 1.0)
+	if _human < 0:
+		_radar.snapshot = _sim.snapshot()
+		_refresh_cards(false)
+		return
 	var me := _sim.participants[_human]
 	_radar.snapshot = _sim.radar_for(_human)
-	_timer.text = UiKit.format_time(_sim.elapsed())
 	_stamina.value = me.stamina_ratio()
 	_stamina_fill.bg_color = Color("ff5a4a") if me.exhausted else Color("5fd84a")
 	if controls.stamina_exhausted != me.exhausted:
@@ -86,16 +108,36 @@ func refresh(delta: float) -> void:
 	_blackout.visible = me.is_stunned()
 	if me.is_stunned():
 		_blackout_count.text = str(ceili(me.stun_left))
+	_refresh_cards(me.is_stunned())
+
+
+func _refresh_cards(blind: bool) -> void:
 	for i in 3:
 		var p := _sim.participants[i]
 		# Aturdido, el jugador tampoco ve qué hacen los demás.
-		_cards[i].visible = not me.is_stunned() or i == _human
+		_cards[i].visible = not blind or i == _human
 		_cards[i].self_modulate = PlayerColors.TREASURE if i == _sim.carrier else Color.WHITE
 		_status[i].text = "%d" % ceili(p.stun_left if p.is_stunned() else p.immunity_left) \
 				if p.is_stunned() or p.is_immune() else ""
 		_status[i].add_theme_color_override("font_color", Color("ff8080") if p.is_stunned() else Color("8fe4ff"))
-	_message_left -= delta
-	_message.modulate.a = clampf(_message_left * 3.0, 0.0, 1.0)
+		if _human < 0 and _status[i].text == "":
+			_status[i].text = "%d" % p.steals
+			_status[i].add_theme_color_override("font_color", Color.WHITE)
+
+
+func set_loading(active: bool) -> void:
+	if active and _loading == null:
+		_loading = ColorRect.new()
+		_loading.color = Color("1c1240")
+		add_child(_loading)
+		_loading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var text := UiKit.label(tr("LOADING"), 40)
+		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_loading.add_child(text)
+		text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	elif not active and _loading:
+		_loading.queue_free()
+		_loading = null
 
 
 func show_message(text: String, seconds: float = 2.0) -> void:
@@ -111,27 +153,38 @@ func show_pause() -> void:
 	box.add_child(UiKit.button(tr("BTN_MENU"), menu_requested.emit))
 
 
-func show_result() -> void:
+## `official` muestra los puntos y vuelve al campeonato en lugar de repetir.
+func show_result(official: bool) -> void:
 	var won := _sim.winner == _human
 	var winner := _sim.participants[_sim.winner]
-	var me := _sim.participants[_human]
 	var box := _open_overlay()
-	box.add_child(UiKit.label(tr("RESULT_VICTORY" if won else "RESULT_DEFEAT"), 60,
-			PlayerColors.TREASURE if won else Color("ff7a6e")))
+	if _human >= 0:
+		box.add_child(UiKit.label(tr("RESULT_VICTORY" if won else "RESULT_DEFEAT"), 56,
+				PlayerColors.TREASURE if won else Color("ff7a6e")))
 	var portrait := TextureRect.new()
 	portrait.texture = winner.stats.portrait
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.custom_minimum_size = Vector2(130, 130)
+	portrait.custom_minimum_size = Vector2(110, 110)
 	box.add_child(portrait)
 	if not won:
 		box.add_child(UiKit.label(tr("RESULT_WINNER").format({"name": winner.stats.display_name}), 28))
-	var details := "%s %s   ·   %s %d" % [tr("RESULT_TIME"), UiKit.format_time(_sim.elapsed()), tr("RESULT_STEALS"), me.steals]
-	box.add_child(UiKit.label(details, 24))
-	if me.picked_first:
-		box.add_child(UiKit.label(tr("RESULT_FIRST"), 24, Color("8fe4ff")))
-	box.add_child(UiKit.button(tr("BTN_AGAIN"), restart_requested.emit, UiKit.ACCENT))
-	box.add_child(UiKit.button(tr("BTN_MENU"), menu_requested.emit))
+	box.add_child(UiKit.label("%s %s" % [tr("RESULT_TIME"), UiKit.format_time(_sim.elapsed())], 24))
+	var result := MatchResult.from_sim(_sim)
+	for p in _sim.participants:
+		var facts := PackedStringArray()
+		if p.picked_first:
+			facts.append(tr("RESULT_FIRST"))
+		if p.steals > 0:
+			facts.append("%s %d" % [tr("RESULT_STEALS"), p.steals])
+		if official:
+			facts.append("+%d %s" % [result.points_of(p.index), tr("TABLE_POINTS")])
+		if not facts.is_empty():
+			box.add_child(UiKit.label("%s:  %s" % [p.stats.display_name, " · ".join(facts)], 20,
+					PlayerColors.ALL[p.index].lightened(0.45)))
+	box.add_child(UiKit.button(tr("BTN_CONTINUE" if official else "BTN_AGAIN"), next_requested.emit, UiKit.ACCENT))
+	if not official:
+		box.add_child(UiKit.button(tr("BTN_MENU"), menu_requested.emit))
 
 
 func close_overlay() -> void:
@@ -191,6 +244,42 @@ func _build_cards() -> void:
 		content.add_child(status)
 		_cards.append(card)
 		_status.append(status)
+
+
+func _build_spectator_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_root.add_child(bar)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_top = -66
+	bar.offset_bottom = -12
+	for i in 3:
+		_camera_buttons.append(UiKit.button(_sim.participants[i].stats.display_name, _select_camera.bind(i), UiKit.BUTTON, 20))
+	_camera_buttons.append(UiKit.button(tr("SPEC_VIEW_ALL"), _select_camera.bind(-1), UiKit.BUTTON, 20))
+	for b in _camera_buttons:
+		bar.add_child(b)
+	bar.add_child(VSeparator.new())
+	for speed: int in [1, 2, 4]:
+		var b := UiKit.button("×%d" % speed, _select_speed.bind(speed), UiKit.BUTTON, 20)
+		_speed_buttons.append(b)
+		bar.add_child(b)
+	bar.add_child(VSeparator.new())
+	bar.add_child(UiKit.button(tr("SPEC_SKIP"), skip_requested.emit, UiKit.ACCENT, 20))
+	_select_camera(-1)
+	_select_speed(1)
+
+
+func _select_camera(index: int) -> void:
+	for i in 4:
+		UiKit.paint(_camera_buttons[i], UiKit.ACCENT if i == (index if index >= 0 else 3) else UiKit.BUTTON)
+	camera_changed.emit(index)
+
+
+func _select_speed(speed: int) -> void:
+	for i in 3:
+		UiKit.paint(_speed_buttons[i], UiKit.ACCENT if 1 << i == speed else UiKit.BUTTON)
+	speed_changed.emit(speed)
 
 
 func _build_stamina() -> void:

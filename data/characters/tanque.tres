@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/character_stats.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/tanque_portrait.png" id="2"]
+[ext_resource type="Resource" path="res://data/personalities/aggressive.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"tanque"
+display_name = "Tanque"
+animal_key = "ANIMAL_RHINO"
+specialty_key = "SPEC_STAMINA"
+speed = 44.0
+acceleration = 36.0
+stamina = 76.0
+orientation = 48.0
+strategy = 46.0
+personality = ExtResource("3")
+portrait = ExtResource("2")
+fur = Color(0.561, 0.592, 0.639, 1)
+fur_light = Color(0.788, 0.808, 0.839, 1)
+fur_dark = Color(0.290, 0.314, 0.353, 1)
+clothes = Color(0.227, 0.353, 0.604, 1)
+ears = 5
+pattern = 7

@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"max"
 display_name = "Max"
 animal_key = "ANIMAL_RACCOON"
+specialty_key = "SPEC_REGULARITY"
 speed = 50.0
 acceleration = 50.0
 stamina = 50.0

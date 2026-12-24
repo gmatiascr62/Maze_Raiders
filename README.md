@@ -40,7 +40,9 @@ la caché; si pasa una semana sin compilar se renueva y hay que desinstalar la a
 | `scripts/maze` | Laberinto lógico, generador por semilla y validador |
 | `scripts/core` | Reglas (`MatchSim`), partida (`MatchSession`) y configuración |
 | `scripts/ai` | Bots: percepción, memoria y decisiones |
-| `scripts/simulation` | Partidas sin gráficos |
+| `scripts/tournament` | Calendario, temporada, clasificación e historial |
+| `scripts/persistence` | Guardado seguro |
+| `scripts/simulation` | Partidas sin gráficos y registro de movimientos |
 | `scripts/gameplay`, `scripts/ui` | Presentación: solo leen el estado de la partida |
 | `data/configuration/balance.tres` | Todos los valores de equilibrio |
 
