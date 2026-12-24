@@ -1,0 +1,776 @@
+MAZE RAIDERS — DESARROLLO COMPLETO
+
+1. Objetivo del proyecto
+
+Desarrollar desde cero un videojuego Android llamado Maze Raiders, utilizando Godot 4.x y GDScript.
+
+Debe ser un juego 2D competitivo de laberintos, con vista cenital, orientación horizontal, estilo cartoon clásico, colores vivos, contornos marcados, controles sencillos y alta rejugabilidad.
+
+La experiencia debe combinar exploración, memoria, orientación, estrategia, persecución y competición.
+
+El juego debe estar preparado para su publicación y monetización en Google Play.
+
+2. Mecánica principal
+
+Cada partida enfrenta a tres participantes.
+
+- Un jugador humano contra dos bots.
+- También deben poder disputarse partidas entre tres bots.
+- Cada participante comienza en una entrada diferente del laberinto.
+- En el centro existe un único tesoro.
+- El primer participante que llega al tesoro lo recoge automáticamente.
+- Para ganar debe regresar con el tesoro a su propia entrada.
+- Los otros participantes pueden interceptarlo y robarle el tesoro mediante contacto físico.
+- El nuevo portador debe regresar a su propia entrada.
+- La partida continúa hasta que alguien consigue llevar el tesoro a su base.
+- No existe límite de tiempo.
+- Mostrar un cronómetro únicamente para estadísticas y récords.
+
+No incluir poderes especiales, trampas, armas, objetos consumibles ni mejoras comprables que otorguen ventajas.
+
+La victoria debe depender de la habilidad, orientación y estrategia del participante.
+
+3. Sistema de robo del tesoro
+
+Implementar un sistema que evite el intercambio infinito del tesoro entre dos personajes.
+
+Cuando un participante roba el tesoro:
+
+- El robo se produce automáticamente por contacto válido.
+- El nuevo portador recibe tres segundos de inmunidad.
+- El participante que perdió el tesoro queda inmovilizado durante tres segundos.
+- Durante esos tres segundos, su pantalla queda completamente oscura si es el jugador humano.
+- No puede consultar el radar ni observar los movimientos de los demás.
+- Los bots afectados tampoco pueden consultar posiciones, actualizar su información ni calcular nuevas rutas durante ese período.
+- Al finalizar el efecto, recupera sus capacidades normales.
+- Mostrar un escudo visual alrededor del portador inmune.
+- Mostrar una animación de aturdimiento sobre el participante afectado.
+- Para efectuar un nuevo robo, debe existir una separación previa y un nuevo contacto válido.
+- Los personajes no deben bloquear físicamente los pasillos ni impedir que otro participante pueda escapar.
+
+El portador del tesoro tendrá una reducción inicial del 15% de su velocidad, ajustable durante las pruebas de equilibrio.
+
+Resolver los contactos simultáneos mediante reglas deterministas y evitar transferencias múltiples durante el mismo fotograma de física.
+
+4. Cámara y visibilidad
+
+- Vista cenital 2D.
+- Cámara dinámica que sigue al personaje humano.
+- Movimiento suave.
+- El laberinto permanece completamente iluminado.
+- No utilizar niebla de guerra ni oscuridad permanente.
+- El jugador solamente ve la sección del laberinto que entra en la pantalla.
+- La oscuridad total se utiliza exclusivamente como penalización temporal por perder el tesoro.
+
+5. Radar
+
+Ubicar un radar compacto en la esquina superior derecha.
+
+El radar debe mostrar:
+
+- Posición del jugador.
+- Posiciones de los dos rivales.
+- Posición del tesoro.
+- Las tres entradas o bases.
+- Identificación por colores.
+
+Todos los datos se actualizan en tiempo real.
+
+IMPORTANTE: el radar no debe mostrar paredes, pasillos, caminos, rutas ni el trazado del laberinto.
+
+Conocer la posición de un rival no significa conocer el camino para alcanzarlo.
+
+Los bots reciben exactamente la misma información posicional que el jugador.
+
+Durante el aturdimiento, desactivar completamente el acceso al radar del participante afectado.
+
+6. Controles
+
+Diseñar controles táctiles cómodos para dispositivos Android en orientación horizontal.
+
+- Joystick analógico en la parte inferior izquierda.
+- Botón de correr en la parte inferior derecha.
+- Movimiento fluido en cualquier dirección.
+- Normalizar el movimiento diagonal.
+- Barra de resistencia visible.
+- Correr consume resistencia.
+- La resistencia se recupera automáticamente cuando no se está corriendo.
+- Robo y recogida del tesoro automáticos.
+- Botón de pausa.
+
+No incluir botones de ataque ni controles innecesarios.
+
+7. Personajes
+
+Crear 21 animales antropomórficos originales con estilo cartoon clásico.
+
+Todos estarán disponibles desde el comienzo.
+
+Antes de iniciar un campeonato, el usuario selecciona uno de los 21 personajes. Los otros 20 quedan controlados por la computadora.
+
+El personaje seleccionado permanece fijo durante toda la temporada.
+
+Plantilla inicial:
+
+Nombre| Animal| Especialidad
+Flash| Guepardo| Velocidad
+Cerebro| Búho| Orientación
+Sombra| Pantera| Emboscadas
+Toro| Toro| Agresividad
+Turbo| Liebre| Aceleración
+Ninja| Gato negro| Evasión
+Rocky| Oso| Equilibrio
+Loco| Hiena| Imprevisibilidad
+Fantasma| Camaleón| Escapatoria
+Zorro| Zorro| Estrategia
+Rayo| Ardilla| Exploración
+Tanque| Rinoceronte| Resistencia
+Joker| Mono| Engaños
+Pixel| Ratón| Memoria
+Cobra| Serpiente| Intercepción
+Sonic| Erizo| Reflejos
+Dante| Lobo| Paciencia
+Rex| Perro| Persecución
+Max| Mapache| Regularidad
+Titán| León| Habilidad general
+Scout| Suricata| Versatilidad
+
+Utilizar diseños originales. Cambiar cualquier nombre provisional que pueda generar conflictos de marca, especialmente Sonic, antes de publicar.
+
+Cada personaje tendrá:
+
+- Nombre.
+- Avatar.
+- Modelo visual 2D.
+- Animaciones.
+- Velocidad.
+- Aceleración.
+- Resistencia.
+- Personalidad.
+- Capacidad de orientación y memoria cuando es controlado por la IA.
+- Capacidad estratégica cuando es controlado por la IA.
+- Historial deportivo.
+
+Los atributos físicos deben aplicarse por igual a humanos y bots.
+
+La orientación y la estrategia de un personaje controlado por el humano dependerán del propio jugador.
+
+Equilibrar todos los personajes mediante un presupuesto de atributos. Ninguno debe ser superior en absolutamente todo.
+
+8. Animaciones
+
+Crear animaciones para:
+
+- Reposo.
+- Caminar.
+- Correr.
+- Recoger el tesoro.
+- Robar el tesoro.
+- Transportar el tesoro.
+- Perder el tesoro.
+- Aturdimiento.
+- Recuperación.
+- Victoria.
+- Derrota.
+- Celebración del campeonato.
+
+Utilizar sprites con direcciones suficientes para representar correctamente el movimiento cenital.
+
+9. Inteligencia artificial
+
+La inteligencia artificial es una parte fundamental del proyecto.
+
+No utilizar bots que simplemente conozcan el camino correcto desde el inicio.
+
+Cada bot debe:
+
+- Explorar el laberinto.
+- Recordar los caminos recorridos.
+- Reconocer intersecciones.
+- Detectar callejones sin salida.
+- Consultar el radar.
+- Buscar el centro.
+- Perseguir al portador.
+- Intentar interceptarlo.
+- Buscar rutas alternativas.
+- Administrar su resistencia.
+- Regresar a su propia entrada cuando tenga el tesoro.
+- Adaptarse a los cambios de propietario del tesoro.
+- Evitar quedarse atrapado en ciclos de movimiento.
+
+Utilizar máquinas de estados y navegación sobre un grafo de caminos conocidos.
+
+La IA no debe consultar el trazado completo del laberinto para obtener rutas perfectas. Debe construir su conocimiento mediante exploración y percepción, respetando las mismas limitaciones informativas que el jugador.
+
+Estados sugeridos:
+
+- EXPLORE
+- SEEK_TREASURE
+- CHASE
+- INTERCEPT
+- RETURN_TO_BASE
+- EVADE
+- RECOVER_STAMINA
+- STUNNED
+- VICTORY
+- DEFEAT
+
+Implementar comportamientos diferenciados mediante perfiles de personalidad.
+
+Un bot agresivo perseguirá directamente al portador. Uno estratégico intentará interceptarlo. Uno prudente conservará resistencia. Uno explorador memorizará más caminos.
+
+Ofrecer tres niveles de dificultad: fácil, normal y difícil.
+
+La dificultad debe modificar tiempos de reacción, calidad de decisiones, memoria y estrategia, no conceder conocimiento secreto del mapa ni ventajas físicas injustas.
+
+10. Generación procedural de laberintos
+
+Generar un laberinto diferente para cada partida.
+
+Utilizar semillas reproducibles para depuración, simulación y guardado.
+
+Los laberintos deben incluir:
+
+- Tres entradas independientes.
+- Una zona central con el tesoro.
+- Intersecciones.
+- Caminos alternativos.
+- Circuitos.
+- Atajos.
+- Callejones sin salida.
+- Pasillos suficientemente anchos para el movimiento.
+
+No generar laberintos con un único camino posible entre todas las zonas.
+
+Validar automáticamente cada laberinto generado:
+
+- Las tres entradas deben tener acceso al centro.
+- Todas las zonas transitables deben ser accesibles.
+- Las distancias mínimas entre las entradas y el centro deben ser similares.
+- Ninguna entrada debe tener una ventaja significativa.
+- Deben existir suficientes rutas alternativas para permitir persecuciones y emboscadas.
+- La generación debe tener límites de reintentos y un mecanismo de recuperación seguro.
+
+Utilizar una estructura lógica de cuadrícula y grafos independiente de la representación gráfica.
+
+La dificultad y el tamaño aumentan durante el campeonato.
+
+Las semifinales utilizan laberintos grandes y la final utiliza el laberinto más complejo.
+
+Ajustar los tamaños mediante pruebas reales para evitar partidas excesivamente largas.
+
+11. Ambientaciones
+
+Crear seis escenarios visuales:
+
+1. Castillo medieval.
+2. Templo egipcio.
+3. Selva perdida.
+4. Mundo helado.
+5. Isla pirata.
+6. Estación espacial.
+
+Cada ambientación tendrá:
+
+- Paredes propias.
+- Pisos propios.
+- Decoraciones.
+- Paleta de colores.
+- Música.
+- Efectos ambientales.
+- Diseño visual del tesoro y las bases.
+
+Las diferencias serán exclusivamente estéticas.
+
+No introducir hielo resbaladizo, trampas, obstáculos especiales ni ventajas físicas asociadas a escenarios.
+
+Sortear las ambientaciones antes de las jornadas.
+
+Utilizar TileMapLayer y recursos reutilizables para representar los laberintos.
+
+12. Campeonato
+
+El campeonato estará formado por 21 participantes.
+
+El usuario controla uno y los otros 20 son bots.
+
+Fase de liga
+
+- Diez jornadas.
+- Siete partidas de tres participantes por jornada.
+- Todos los participantes disputan una partida por jornada.
+- Crear un calendario equilibrado en el que cada participante se enfrente exactamente una vez a cada uno de los otros 20 participantes.
+- Validar el calendario antes de comenzar la temporada.
+- Utilizar un diseño combinatorio resoluble de grupos de tres o un calendario previamente generado y validado.
+- El usuario juega la partida correspondiente a su personaje.
+- Las otras seis partidas pueden observarse o simularse.
+
+Puntuación
+
+- Ganar una partida: 5 puntos.
+- Recoger primero el tesoro del centro: 2 puntos.
+- Robar el tesoro a otro participante al menos una vez: 1 punto.
+
+El punto por robo se concede una sola vez por participante y partida.
+
+Máximo posible: 8 puntos.
+
+Registrar todos los eventos de forma coherente para partidas humanas, observadas y simuladas.
+
+Clasificación
+
+Mostrar:
+
+- Posición.
+- Avatar.
+- Nombre.
+- Partidas jugadas.
+- Victorias.
+- Primeras recogidas.
+- Tesoros robados.
+- Puntos.
+
+Desempates:
+
+1. Mayor cantidad de victorias.
+2. Mayor cantidad de robos válidos.
+3. Menor tiempo acumulado en las partidas ganadas.
+4. Sorteo determinista mediante la semilla de temporada si continúa el empate.
+
+Semifinales
+
+Clasifican los nueve mejores de la liga.
+
+- Semifinal 1: posiciones 1, 6 y 9.
+- Semifinal 2: posiciones 2, 5 y 8.
+- Semifinal 3: posiciones 3, 4 y 7.
+
+El ganador de cada semifinal clasifica a la gran final.
+
+Gran final
+
+Tres participantes.
+
+El primero que lleva el tesoro a su entrada se convierte en campeón.
+
+Mostrar una ceremonia de premiación con trofeo, confeti, podio y estadísticas.
+
+Guardar el campeón en el historial permanente.
+
+13. Modo espectador
+
+Permitir observar cualquier partida pendiente entre bots.
+
+El usuario podrá:
+
+- Seguir a cualquiera de los tres personajes.
+- Cambiar de cámara.
+- Observar el laberinto completo.
+- Consultar estadísticas en tiempo real.
+- Reproducir a velocidad normal, ×2 o ×4.
+- Saltar directamente al resultado.
+
+Si el usuario queda eliminado, podrá observar las semifinales y la final o simularlas.
+
+La IA debe utilizar las mismas reglas durante las partidas observadas y las simuladas.
+
+Implementar simulación acelerada sin renderizado cuando corresponda, preferentemente reutilizando la lógica real de competición.
+
+Evitar resultados aleatorios completamente desconectados de los atributos y comportamientos de los personajes.
+
+No permitir repetir una simulación para modificar resultados ya registrados.
+
+14. Temporadas e historial
+
+Permitir temporadas ilimitadas.
+
+Al finalizar una temporada, el usuario puede comenzar otra y seleccionar cualquier personaje.
+
+Guardar:
+
+- Campeones históricos.
+- Temporadas disputadas.
+- Victorias.
+- Derrotas.
+- Tesoros recogidos.
+- Tesoros robados.
+- Mejores tiempos.
+- Rachas de victorias.
+- Finales disputadas.
+- Campeonatos ganados con cada personaje.
+- Historial individual de los bots.
+
+No reiniciar el historial general al comenzar una nueva temporada.
+
+15. Menú principal
+
+Diseñar un menú profesional, atractivo y fácil de utilizar.
+
+Opciones:
+
+- Continuar campeonato.
+- Nuevo campeonato.
+- Partida rápida.
+- Personajes.
+- Historial y récords.
+- Tutorial.
+- Configuración.
+- Quitar publicidad.
+
+La partida rápida permitirá elegir personaje, dificultad y ambientación, sin afectar las estadísticas oficiales del campeonato.
+
+Solicitar confirmación antes de abandonar o reemplazar un campeonato activo.
+
+16. Selección de personajes
+
+Mostrar los 21 animales mediante una cuadrícula desplazable.
+
+Al seleccionar un personaje, mostrar:
+
+- Ilustración.
+- Nombre.
+- Animal.
+- Descripción.
+- Atributos físicos.
+- Especialidad.
+- Historial.
+
+Todos los personajes deben estar disponibles gratuitamente.
+
+No vender personajes con ventajas competitivas.
+
+17. Interfaz durante la partida
+
+Mostrar:
+
+- Joystick.
+- Botón de correr.
+- Barra de resistencia.
+- Radar.
+- Cronómetro.
+- Botón de pausa.
+- Indicador del propietario del tesoro.
+- Identificación de los tres participantes.
+- Indicador temporal de inmunidad.
+- Indicador de aturdimiento.
+
+Mostrar mensajes breves como:
+
+- ¡Tesoro encontrado!
+- ¡Te robaron el tesoro!
+- ¡Tesoro recuperado!
+- ¡Regresá a tu entrada!
+- ¡Victoria!
+- ¡Derrota!
+
+Evitar interfaces saturadas.
+
+18. Audio
+
+Crear música dinámica con diferentes estados:
+
+- Exploración.
+- Tesoro encontrado.
+- Persecución.
+- Regreso a la base.
+- Victoria.
+- Derrota.
+- Ceremonia del campeonato.
+
+Incluir efectos sonoros de:
+
+- Pasos.
+- Carrera.
+- Recogida del tesoro.
+- Robo.
+- Aturdimiento.
+- Recuperación.
+- Victoria.
+- Interacción con menús.
+
+Incluir vibración opcional para eventos importantes.
+
+Permitir configurar música, efectos y vibración de forma independiente.
+
+Utilizar únicamente recursos originales o con licencias compatibles con distribución comercial.
+
+19. Monetización obligatoria
+
+El juego debe estar preparado para generar ingresos mediante publicidad y una compra única.
+
+Publicidad
+
+Integrar Google AdMob mediante un plugin compatible con la versión elegida de Godot.
+
+- Mostrar un anuncio intersticial cada tres partidas completadas y jugadas por el usuario.
+- Permitir cambiar la frecuencia a dos partidas mediante una configuración centralizada.
+- Nunca mostrar publicidad durante una partida.
+- No utilizar banners permanentes.
+- Las partidas observadas o simuladas no cuentan.
+- Mostrar anuncios únicamente en transiciones naturales después de los resultados.
+- No impedir continuar si el anuncio no está disponible.
+- Permitir jugar sin conexión.
+- Utilizar anuncios de prueba durante el desarrollo.
+- Gestionar consentimiento y privacidad conforme a las políticas aplicables.
+
+Quitar publicidad
+
+Integrar una compra única no consumible mediante Google Play Billing.
+
+Identificador sugerido: remove_ads.
+
+- Elimina permanentemente los anuncios intersticiales.
+- No utilizar suscripciones.
+- No conceder ventajas competitivas.
+- Restaurar compras al reinstalar o cambiar de dispositivo.
+- Consultar y verificar el estado de la compra correctamente.
+- No simular una compra exitosa en producción.
+- Permitir acceso offline al estado de compra previamente verificado.
+
+Centralizar toda la lógica de monetización en servicios independientes.
+
+No incluir sistemas pay-to-win.
+
+20. Guardado
+
+Implementar guardado local persistente y versionado.
+
+Guardar automáticamente:
+
+- Campeonato activo.
+- Personaje seleccionado.
+- Calendario.
+- Clasificación.
+- Resultados.
+- Historial.
+- Configuración.
+- Semillas.
+- Contador de publicidad.
+- Estado de la partida activa cuando sea técnicamente viable.
+
+Evitar pérdida de progreso si Android suspende o cierra la aplicación.
+
+Utilizar escrituras seguras y mecanismos de recuperación ante archivos dañados.
+
+21. Idiomas
+
+Preparar internacionalización desde el principio.
+
+Idiomas iniciales:
+
+- Español.
+- Inglés.
+- Italiano.
+- Portugués.
+
+No escribir textos de interfaz directamente dentro de la lógica.
+
+Utilizar archivos de traducción y claves reutilizables.
+
+Detectar el idioma del dispositivo y permitir cambiarlo manualmente.
+
+22. Arquitectura técnica
+
+Utilizar Godot 4.x, GDScript tipado y arquitectura modular.
+
+Estructura sugerida:
+
+- scenes/
+  - menus/
+  - gameplay/
+  - characters/
+  - environments/
+  - ui/
+  - spectator/
+- scripts/
+  - core/
+  - ai/
+  - maze/
+  - tournament/
+  - simulation/
+  - persistence/
+  - monetization/
+  - audio/
+- assets/
+  - characters/
+  - tilesets/
+  - backgrounds/
+  - icons/
+  - audio/
+  - fonts/
+- data/
+  - characters/
+  - environments/
+  - configuration/
+- localization/
+- tests/
+- docs/
+
+Servicios sugeridos:
+
+- GameManager
+- TournamentManager
+- MazeGenerator
+- CharacterDatabase
+- MatchController
+- TreasureController
+- AIController
+- RadarController
+- SimulationManager
+- SaveManager
+- AudioManager
+- AdsManager
+- BillingManager
+- LocalizationManager
+
+Utilizar Resources para configuraciones de personajes y ambientaciones.
+
+Separar estrictamente la lógica de competición de la presentación gráfica.
+
+Evitar dependencias circulares, scripts gigantes y valores importantes dispersos por el código.
+
+Centralizar los parámetros de equilibrio para permitir ajustes sin reescribir sistemas.
+
+23. Rendimiento y Android
+
+- Orientación horizontal.
+- Resolución base sugerida: 1280 × 720.
+- Interfaz adaptable a diferentes relaciones de aspecto.
+- Respetar zonas seguras de pantalla.
+- Objetivo de 60 FPS en dispositivos compatibles.
+- Utilizar un renderizador adecuado para dispositivos Android de gama media y baja.
+- Evitar recalcular rutas innecesariamente.
+- Distribuir los cálculos de IA entre fotogramas.
+- Optimizar texturas, sprites y audio.
+- Gestionar correctamente la suspensión y reanudación.
+- Preparar exportación APK para pruebas y AAB para Google Play.
+
+24. Pruebas obligatorias
+
+Crear pruebas para:
+
+- Generación y conectividad de laberintos.
+- Equilibrio de las entradas.
+- Calendario de 21 participantes.
+- Diez jornadas válidas.
+- Enfrentamientos únicos entre cada pareja.
+- Puntuación.
+- Clasificación y desempates.
+- Semifinales y final.
+- Recogida del tesoro.
+- Robo simultáneo.
+- Inmunidad.
+- Aturdimiento.
+- Bloqueo del radar.
+- Recuperación.
+- IA sin acceso a información oculta.
+- Simulación y modo espectador.
+- Guardado y recuperación.
+- Contador de publicidad.
+- Restauración de compras.
+
+Realizar simulaciones automatizadas de múltiples partidas y temporadas para detectar bots dominantes, bloqueos, laberintos defectuosos y partidas excesivamente largas.
+
+No afirmar que una función está terminada si no fue implementada y probada.
+
+25. Orden de desarrollo
+
+Fase 1: prototipo jugable
+
+- Generación procedural.
+- Movimiento.
+- Cámara.
+- Joystick.
+- Resistencia.
+- Tres participantes.
+- Tesoro.
+- Robo.
+- Inmunidad.
+- Aturdimiento.
+- Radar.
+- Victoria y derrota.
+
+Fase 2: inteligencia artificial
+
+- Exploración.
+- Memoria.
+- Navegación.
+- Persecución.
+- Intercepción.
+- Regreso a la base.
+- Personalidades.
+- Dificultad.
+- Pruebas de equilibrio.
+
+Fase 3: campeonato
+
+- Calendario.
+- Clasificación.
+- Puntuación.
+- Semifinales.
+- Final.
+- Simulación.
+- Modo espectador.
+- Historial.
+- Guardado.
+
+Fase 4: presentación
+
+- Los 21 personajes.
+- Animaciones.
+- Seis ambientaciones.
+- Menús.
+- Selección de personajes.
+- Audio.
+- Tutorial.
+- Traducciones.
+- Icono y presplash.
+
+Fase 5: monetización y publicación
+
+- AdMob.
+- Google Play Billing.
+- Consentimiento y privacidad.
+- Pruebas Android.
+- Optimización.
+- APK de prueba.
+- AAB de publicación.
+- Documentación.
+
+26. Entregables
+
+Entregar un proyecto Godot completo, funcional y organizado.
+
+Incluir:
+
+- Código fuente.
+- Recursos gráficos.
+- Escenas.
+- Configuraciones.
+- README.
+- Documentación técnica.
+- Instrucciones de compilación.
+- Configuración de exportación Android.
+- Pruebas automatizadas.
+- Workflow de GitHub Actions para generar APK de prueba y AAB cuando estén disponibles las credenciales necesarias.
+- Registro de tareas pendientes y funciones verificadas.
+
+No incluir claves privadas, credenciales de firma ni identificadores de producción inventados.
+
+Si algún recurso externo requiere configuración manual, documentarlo claramente.
+
+27. Instrucción final
+
+Desarrollar Maze Raiders como un videojuego comercial completo, no como una demostración básica.
+
+Priorizar jugabilidad, estabilidad, inteligencia artificial, equilibrio competitivo y rejugabilidad.
+
+Mantener todas las decisiones de diseño anteriores.
+
+Resolver autónomamente los detalles técnicos menores sin solicitar confirmación constantemente.
+
+Si existe una incompatibilidad técnica, buscar una solución equivalente que conserve la experiencia de juego.
+
+Comenzar por el prototipo jugable y avanzar por etapas, verificando cada sistema antes de incorporar el siguiente.
+
+El resultado final debe ser divertido, intuitivo, competitivo, visualmente atractivo y apto para publicarse en Google Play.
