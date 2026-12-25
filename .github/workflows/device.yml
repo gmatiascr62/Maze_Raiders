@@ -34,6 +34,9 @@ jobs:
           sed -i 's|^exclude_filter=.*|exclude_filter=""|; s|^architectures/x86_64=false|architectures/x86_64=true|; s|^architectures/arm\(.*\)=true|architectures/arm\1=false|' export_presets.cfg
           godot --headless --export-debug "Android prueba" build/check.apk
 
+      - name: Instalar ImageMagick
+        run: command -v convert || (sudo apt-get update -qq && sudo apt-get install -yqq imagemagick)
+
       - name: Habilitar aceleración
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
