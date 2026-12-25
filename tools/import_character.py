@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 CELL_W, CELL_H, BODY_H = 320, 232, 224
@@ -20,7 +20,42 @@ LEG_OVERLAP = 14  # píxeles de pierna que quedan ocultos detrás del cuerpo
 HEAD_SHARE = 0.56  # parte superior del cuerpo que entra en el retrato
 
 
-def split_boots(cell):
+def label(mask):
+    """Lista de componentes conectados de una máscara, como arreglos (y, x)."""
+    left, parts = mask.copy(), []
+    for y, x in zip(*np.where(mask)):
+        if not left[y, x]:
+            continue
+        left[y, x] = False
+        stack, part = [(y, x)], []
+        while stack:
+            a, b = stack.pop()
+            part.append((a, b))
+            for c, d in ((a - 1, b), (a + 1, b), (a, b - 1), (a, b + 1)):
+                if 0 <= c < mask.shape[0] and 0 <= d < mask.shape[1] and left[c, d]:
+                    left[c, d] = False
+                    stack.append((c, d))
+        parts.append(np.array(part))
+    return parts
+
+
+def hanging(mask, rgb, height, profile):
+    """Colas, alas y manos que cuelgan junto a las botas: zonas de color que se salen
+    del ancho de las suelas, con su contorno. De perfil solo puede ser hacia atrás:
+    adelante asoma la otra bota."""
+    margin, sole = round(height * 0.016), max(3, round(height * 0.03))
+    soles = np.where(mask[-sole:].any(0))[0]
+    out = np.zeros_like(mask)
+    for part in label(mask & (rgb.max(2) > 58)):
+        if part[:, 0].max() >= len(mask) - sole:
+            continue
+        if part[:, 1].min() < soles[0] - margin or (not profile and part[:, 1].max() > soles[-1] + margin):
+            out[part[:, 0], part[:, 1]] = True
+    grown = Image.fromarray(out).convert("L").filter(ImageFilter.MaxFilter(margin * 2 + 1))
+    return mask & (np.asarray(grown) > 0)
+
+
+def split_boots(cell, profile):
     """Separa las botas: lo que, bajo el corte, está unido al borde inferior.
     Manos, alas y colas que cuelgan más abajo del corte quedan con el cuerpo."""
     data = np.asarray(cell).copy()
@@ -34,6 +69,7 @@ def split_boots(cell):
             continue
         boots[y, x] = True
         stack += [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)]
+    boots &= ~hanging(boots, data[..., :3], BODY_H, profile)
     # Borde suavizado de las botas.
     grown = boots.copy()
     grown[cut:, 1:] |= boots[cut:, :-1]
@@ -86,18 +122,63 @@ def middle(box, top, bottom):
     return (cols[0] + cols[-1]) / 2
 
 
-# Se centra por las botas: colas y capas no deben correr el cuerpo.
+def near_leg(box):
+    """Pierna más cercana del perfil, sola, para animar el paso. La bota de atrás
+    asoma por delante: se descartan sus zonas de color, que el contorno separa, y se
+    conserva solo la tinta pegada a lo que queda. Devuelve la imagen y su eje."""
+    x0, y0, x1, y1 = box
+    height = y1 - y0
+    cut = round(height * BOOT_CUT)
+    data = np.asarray(image.crop(box)).copy()
+    legs = data[cut:]
+    filled = legs[..., 3] > 60
+    # Solo lo unido al suelo: fuera colas y manos.
+    ground = [p for p in label(filled) if p[:, 0].max() >= len(legs) - height * 0.03]
+    filled = np.zeros_like(filled)
+    for part in ground:
+        filled[part[:, 0], part[:, 1]] = True
+    filled &= ~hanging(filled, legs[..., :3], height, True)
+    toe = np.where(filled[-max(3, round(height * 0.012)):].any(0))[0].max()
+    colored = filled & (legs[..., :3].max(2) > 58)
+    keep = np.zeros_like(filled)
+    parts = [p for p in label(colored) if len(p) > height * 0.05]
+    # La suela cercana es la zona de color más baja: marca hasta dónde llega la bota.
+    lowest = max(p[:, 0].max() for p in parts)
+    toe = max([toe] + [p[:, 1].max() for p in parts if p[:, 0].max() >= lowest - height * 0.003])
+    near = [p for p in parts if p[:, 1].max() <= toe + height * 0.006]
+    for part in near:
+        keep[part[:, 0], part[:, 1]] = True
+    ink = round(height * 0.016) * 2 + 1
+    keep = np.asarray(Image.fromarray(keep).convert("L").filter(ImageFilter.MaxFilter(ink))) > 0
+    # Si no asoma otra bota, la pierna ya está sola y no hay nada que quitar.
+    legs[~(filled if len(near) == len(parts) else keep & filled)] = 0
+    # Por encima del corte solo asoma al girar: se prolonga la tela, sin manos.
+    data[:cut] = 0
+    rise = round(height * LEG_OVERLAP / BODY_H)
+    hem = round(height * 0.05)
+    cloth = (legs[:hem, :, :3].max(2) > 58) & (legs[:hem, :, 3] > 200)
+    data[cut - rise:cut] = legs[cloth.sum(1).argmax()]
+    ankle = np.where((legs[2:round(height * 0.06), :, 3] > 60).any(0))[0]
+    return Image.fromarray(data), (ankle[0] + ankle[-1]) / 2
+
+
+# Se centra por las botas (de perfil, por la pierna): colas, capas y punteras no
+# deben correr el cuerpo.
 feet = [middle(v, 0.95, 1.0) for v in views]
+leg, feet[1] = near_leg(views[1])
 reach = max(max(f, v[2] - v[0] - f) for f, v in zip(feet, views))
 scale = min(BODY_H / max(v[3] - v[1] for v in views), CELL_W / 2 / reach)
-sheet = Image.new("RGBA", (CELL_W * 3, CELL_H * 2))  # fila 0: cuerpo; fila 1: botas
+# Fila 0: cuerpo; fila 1: botas y, en la cuarta columna, la pierna suelta del perfil.
+sheet = Image.new("RGBA", (CELL_W * 4, CELL_H * 2))
 for i, box in enumerate(views):
     view = image.crop(box)
     view = view.resize((round(view.width * scale), round(view.height * scale)), Image.LANCZOS)
     cell = Image.new("RGBA", (CELL_W, CELL_H))
     cell.paste(view, (round(CELL_W / 2 - feet[i] * scale), CELL_H - view.height))
-    for row, part in enumerate(split_boots(cell)):
+    for row, part in enumerate(split_boots(cell, i == 1)):
         sheet.paste(part, (i * CELL_W, row * CELL_H))
+leg = leg.resize((round(leg.width * scale), round(leg.height * scale)), Image.LANCZOS)
+sheet.paste(leg, (CELL_W * 3 + round(CELL_W / 2 - feet[1] * scale), CELL_H * 2 - leg.height))
 sheet.save(ROOT / f"assets/characters/{cid}_sheet.png")
 
 clothes = re.search(r"clothes = Color\(([^)]*)\)", (ROOT / f"data/characters/{cid}.tres").read_text())
