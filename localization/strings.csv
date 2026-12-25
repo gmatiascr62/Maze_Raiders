@@ -122,3 +122,53 @@ CEREMONY_YOU,¡Sos el campeón!,You are the champion!,Sei il campione!,Você é 
 CEREMONY_LEAGUE,En la liga,In the league,In campionato,Na liga
 SPEC_VIEW_ALL,Laberinto,Full maze,Labirinto,Labirinto
 SPEC_SKIP,Ir al resultado,Skip to result,Vai al risultato,Ir ao resultado
+MENU_TUTORIAL,Tutorial,Tutorial,Tutorial,Tutorial
+MENU_SETTINGS,Configuración,Settings,Impostazioni,Configurações
+ENV_RANDOM,Escenario al azar,Random setting,Scenario casuale,Cenário aleatório
+ENV_CASTLE,Castillo medieval,Medieval castle,Castello medievale,Castelo medieval
+ENV_EGYPT,Templo egipcio,Egyptian temple,Tempio egizio,Templo egípcio
+ENV_JUNGLE,Selva perdida,Lost jungle,Giungla perduta,Selva perdida
+ENV_ICE,Mundo helado,Frozen world,Mondo ghiacciato,Mundo gelado
+ENV_PIRATE,Isla pirata,Pirate island,Isola dei pirati,Ilha pirata
+ENV_SPACE,Estación espacial,Space station,Stazione spaziale,Estação espacial
+SET_LANGUAGE,Idioma,Language,Lingua,Idioma
+SET_AUTOMATIC,Automático,Automatic,Automatico,Automático
+SET_MUSIC,Música,Music,Musica,Música
+SET_EFFECTS,Efectos de sonido,Sound effects,Effetti sonori,Efeitos sonoros
+SET_VIBRATION,Vibración,Vibration,Vibrazione,Vibração
+SET_YES,Sí,Yes,Sì,Sim
+SET_NO,No,No,No,Não
+VOLUME_OFF,Apagado,Off,Spento,Desligado
+VOLUME_LOW,Bajo,Low,Basso,Baixo
+VOLUME_MEDIUM,Medio,Medium,Medio,Médio
+VOLUME_HIGH,Alto,High,Alto,Alto
+TUT_MOVE,Apoyá el pulgar izquierdo en la pantalla y movelo para caminar.,Put your left thumb on the screen and drag it to walk.,Appoggia il pollice sinistro sullo schermo e muovilo per camminare.,Apoie o polegar esquerdo na tela e mova-o para andar.
+TUT_RUN,"Mantené apretado CORRER mientras te movés. Correr gasta la barra verde: si se vacía, hay que esperar.","Hold RUN while you move. Running drains the green bar: if it empties, you have to wait.","Tieni premuto CORRI mentre ti muovi. Correre consuma la barra verde: se si svuota, devi aspettare.","Segure CORRER enquanto se move. Correr gasta a barra verde: se esvaziar, é preciso esperar."
+TUT_SEEK,"¡A buscar el tesoro! Es el rombo dorado del radar, arriba a la derecha. El radar no muestra las paredes. Ahora seguí los puntos.","Go get the treasure! It is the gold diamond on the radar, top right. The radar does not show walls. For now, follow the dots.","Cerca il tesoro! È il rombo dorato sul radar, in alto a destra. Il radar non mostra i muri. Per ora segui i punti.","Vá buscar o tesouro! É o losango dourado no radar, no alto à direita. O radar não mostra as paredes. Por enquanto, siga os pontos."
+TUT_RETURN,"¡Lo tenés! Para ganar, llevalo a tu entrada. Con el tesoro vas más lento y {name} te persigue.","You have it! To win, take it to your gate. Carrying it slows you down, and {name} is chasing you.",È tuo! Per vincere portalo al tuo ingresso. Con il tesoro sei più lento e {name} ti insegue.,"Você pegou! Para vencer, leve-o à sua entrada. Com o tesouro você fica mais lento e {name} está atrás de você."
+TUT_STUNNED,"¡{name} te lo robó con solo tocarte! Quedás 3 segundos aturdido, sin ver nada.",{name} stole it just by touching you! You are stunned for 3 seconds and cannot see.,"{name} te l'ha rubato solo toccandoti! Resti stordito per 3 secondi, senza vedere nulla.","{name} roubou só de tocar em você! Você fica atordoado por 3 segundos, sem ver nada."
+TUT_RECOVER,Ahora te toca a vos: alcanzá a {name} y tocalo para recuperar el tesoro.,Your turn: catch {name} and touch them to get the treasure back.,Ora tocca a te: raggiungi {name} e toccalo per riprendere il tesoro.,Agora é sua vez: alcance {name} e toque para recuperar o tesouro.
+TUT_DELIVER,"¡Bien! Después de robar, nadie te puede tocar por 3 segundos. ¡Corré a tu entrada!","Nice! After stealing, nobody can touch you for 3 seconds. Run to your gate!",Bene! Dopo un furto nessuno può toccarti per 3 secondi. Corri al tuo ingresso!,"Boa! Depois de roubar, ninguém pode tocar em você por 3 segundos. Corra para sua entrada!"
+TUT_END_TITLE,¡Ya sabés jugar!,You are ready to play!,Ora sai giocare!,Você já sabe jogar!
+TUT_END_TEXT,"En las partidas no hay puntos que te guíen: aprendé el camino y mirá el radar. En el campeonato, ganar da 5 puntos, agarrar primero el tesoro 2 y robar 1.","Real matches have no dots to guide you: learn the way and watch the radar. In the championship, winning gives 5 points, first pickup 2 and stealing 1.","Nelle partite non ci sono punti a guidarti: impara la strada e guarda il radar. In campionato la vittoria vale 5 punti, la prima raccolta 2 e il furto 1.","Nas partidas não há pontos para guiar você: aprenda o caminho e olhe o radar. No campeonato, vencer dá 5 pontos, pegar o tesouro primeiro 2 e roubar 1."
+DESC_MAX,"Aventurero de nacimiento. No es el mejor en nada, pero tampoco tiene puntos débiles.","A born adventurer. Not the best at anything, but with no weak spots.","Avventuriero nato. Non eccelle in nulla, ma non ha punti deboli.","Aventureiro nato. Não é o melhor em nada, mas não tem pontos fracos."
+DESC_FLASH,"Cuando lo ves, ya pasó. Nadie lo alcanza en un pasillo recto.","By the time you see him, he is gone. Nobody catches him on a straight.",Quando lo vedi è già passato. Nessuno lo raggiunge in un corridoio dritto.,"Quando você o vê, já passou. Ninguém o alcança em um corredor reto."
+DESC_ZORRO,Prefiere pensar antes que correr. Siempre tiene un plan y otro de repuesto.,"Would rather think than run. Always has a plan, and a spare one.","Preferisce pensare che correre. Ha sempre un piano, e uno di riserva.","Prefere pensar a correr. Sempre tem um plano, e outro de reserva."
+DESC_CEREBRO,Recorre un laberinto una vez y lo recuerda para siempre. Correr no es lo suyo.,Walks a maze once and remembers it forever. Running is not his thing.,Percorre un labirinto una volta e lo ricorda per sempre. Correre non fa per lui.,Percorre um labirinto uma vez e lembra para sempre. Correr não é com ele.
+DESC_SOMBRA,"Espera en silencio en la esquina justa. Si no la ves, ya es tarde.","Waits silently at just the right corner. If you cannot see her, it is too late.","Aspetta in silenzio all'angolo giusto. Se non la vedi, è già tardi.","Espera em silêncio na esquina certa. Se você não a vê, já é tarde."
+DESC_TORO,"Va derecho a donde está el problema. Si tenés el tesoro, el problema sos vos.","Charges straight at trouble. If you have the treasure, trouble is you.","Va dritto verso i guai. Se hai il tesoro, il guaio sei tu.","Vai direto ao problema. Se você está com o tesouro, o problema é você."
+DESC_TURBO,Arranca antes que todos y dobla sin frenar. Se cansa de esperar.,Off the line before everyone and never brakes for corners. Hates waiting.,Parte prima di tutti e curva senza frenare. Odia aspettare.,Arranca antes de todos e faz curvas sem frear. Odeia esperar.
+DESC_NINJA,Se escapa por donde nadie mira. Tocarlo ya es un logro.,Slips away where nobody looks. Just touching him is an achievement.,Scappa dove nessuno guarda. Riuscire a toccarlo è già un successo.,Escapa por onde ninguém olha. Conseguir tocá-lo já é uma façanha.
+DESC_ROCKY,"Tranquilo, firme y parejo. Nunca es el más rápido, siempre está cerca.","Calm, steady and even. Never the fastest, always close by.","Calmo, solido e costante. Mai il più veloce, sempre vicino.","Calmo, firme e constante. Nunca é o mais rápido, sempre está por perto."
+DESC_LOCO,Ni él sabe qué va a hacer. Por eso es tan difícil de anticipar.,Not even he knows what he will do next. That is why he is so hard to predict.,Nemmeno lui sa cosa farà. Per questo è così difficile da prevedere.,Nem ele sabe o que vai fazer. Por isso é tão difícil de prever.
+DESC_FANTASMA,"Aparece, agarra el tesoro y desaparece. Lo suyo es no dejarse encontrar.","Shows up, grabs the treasure and vanishes. Not being found is his art.","Appare, prende il tesoro e sparisce. La sua arte è non farsi trovare.","Aparece, pega o tesouro e some. Sua arte é não ser encontrado."
+DESC_RAYO,Piensa y corre a la vez. Calcula el atajo mientras vos dudás.,Thinks and runs at the same time. Works out the shortcut while you hesitate.,Pensa e corre insieme. Calcola la scorciatoia mentre tu esiti.,Pensa e corre ao mesmo tempo. Calcula o atalho enquanto você hesita.
+DESC_TANQUE,"Puede correr mucho más que los demás. Tarda en arrancar, pero no para.","Can keep running long after the others stop. Slow to start, impossible to stop.","Corre molto più a lungo degli altri. Parte piano, ma non si ferma.","Corre por muito mais tempo que os outros. Demora a arrancar, mas não para."
+DESC_JOKER,Amaga para un lado y sale para el otro. Todo le parece un juego.,Fakes one way and goes the other. Everything is a game to him.,Finge da una parte e va dall'altra. Per lui è tutto un gioco.,"Finge ir para um lado e sai para o outro. Para ele, tudo é brincadeira."
+DESC_PIXEL,Dibuja el mapa en su cabeza. Con cada vuelta conoce mejor el laberinto.,Draws the map in his head. Knows the maze better with every turn.,Disegna la mappa nella sua testa. A ogni giro conosce meglio il labirinto.,Desenha o mapa na cabeça. A cada volta conhece melhor o labirinto.
+DESC_COBRA,No te persigue: te espera en el camino por donde vas a pasar.,Does not chase you: waits on the path you are about to take.,Non ti insegue: ti aspetta sulla strada dove passerai.,Não persegue você: espera no caminho por onde você vai passar.
+DESC_PUAS,Pura reacción. Cambia de rumbo antes de que termines de verlo.,Pure reflexes. Changes direction before you finish spotting him.,Puri riflessi. Cambia direzione prima che tu finisca di vederlo.,Puro reflexo. Muda de rumo antes que você termine de vê-lo.
+DESC_DANTE,Deja que los otros se cansen. Después aparece y se lleva todo.,Lets the others wear themselves out. Then shows up and takes it all.,Lascia che gli altri si stanchino. Poi arriva e si prende tutto.,Deixa os outros se cansarem. Depois aparece e leva tudo.
+DESC_REX,"Si tenés el tesoro, no te suelta el rastro. Leal, alegre e insistente.","If you have the treasure, he will not lose your trail. Loyal, cheerful and relentless.","Se hai il tesoro, non perde le tue tracce. Leale, allegro e instancabile.","Se você está com o tesouro, ele não perde seu rastro. Leal, alegre e insistente."
+DESC_TITAN,Un campeón de los que no fallan. Rinde igual el primer día que en la final.,A champion who does not slip. Plays the same on day one as in the final.,Un campione che non sbaglia. Rende uguale il primo giorno e in finale.,Um campeão que não falha. Rende igual no primeiro dia e na final.
+DESC_SCOUT,Se adapta a cualquier laberinto y siempre encuentra otro camino.,Adapts to any maze and always finds another way.,Si adatta a qualsiasi labirinto e trova sempre un'altra strada.,Adapta-se a qualquer labirinto e sempre acha outro caminho.

@@ -19,12 +19,17 @@ func _ready() -> void:
 		_safe.add_theme_constant_override("margin_" + side, 18)
 	body.add_theme_constant_override("separation", 10)
 	_safe.add_child(body)
+	AudioManager.play_theme(theme_music())
 	build()
 
 
 ## Cada pantalla arma acá su contenido dentro de `body`.
 func build() -> void:
 	pass
+
+
+func theme_music() -> String:
+	return "menu"
 
 
 ## Acción del botón de volver y del gesto "atrás" de Android.

@@ -353,6 +353,11 @@ func test_translations_are_complete() -> void:
 			keys[row[0]] = true
 	for stats in CharacterDatabase.get_all():
 		check(keys.has(stats.animal_key) and keys.has(stats.specialty_key), "faltan textos de %s" % stats.id)
+		check(keys.has("DESC_" + String(stats.id).to_upper()), "sin descripción: %s" % stats.id)
+	for id in EnvironmentDatabase.IDS:
+		check(keys.has(EnvironmentDatabase.get_style(id).name_key), "ambientación sin nombre: %s" % id)
+	for step: String in TutorialSession.Step.keys():
+		check(step == "DONE" or keys.has("TUT_" + step), "paso del tutorial sin texto: %s" % step)
 	# Toda clave usada en el código debe existir.
 	var regex := RegEx.create_from_string("\"([A-Z]+(?:_[A-Z]+)+)\"")
 	for folder: String in ["ui", "gameplay"]:
@@ -483,6 +488,64 @@ func test_save_recovers_from_damage() -> void:
 	check(store.read()["value"] == 1, "el respaldo sano se pisó con datos rotos")
 	for suffix: String in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(store.path + suffix)
+
+
+# --- Presentación, tutorial y preferencias ---
+
+func test_environments_are_complete_and_drawn_fairly() -> void:
+	for id in EnvironmentDatabase.IDS:
+		var style := EnvironmentDatabase.get_style(id)
+		check(style.id == id and style.atlas.get_size() == Vector2(768, 480), "ambientación incompleta: %s" % id)
+		var length := 0.0
+		for layer: String in ["base", "chase", "home"]:
+			var stream: AudioStreamOggVorbis = load("res://assets/audio/music/%s_%s.ogg" % [id, layer])
+			check(stream.get_length() > 20.0 and (length == 0.0 or absf(stream.get_length() - length) < 0.001), "capas desparejas: %s" % id)
+			length = stream.get_length()
+		check(ResourceLoader.exists("res://assets/audio/ambience/%s.ogg" % id), "sin sonido ambiente: %s" % id)
+	for s in 200:
+		var order := EnvironmentDatabase.draw(s, 12)
+		check(order == EnvironmentDatabase.draw(s, 12) and order.size() == 12, "sorteo no reproducible")
+		for id in EnvironmentDatabase.IDS:
+			check(order.count(id) == 2, "sorteo desparejo con semilla %d" % s)
+		for i in range(1, order.size()):
+			check(order[i] != order[i - 1], "ambientación repetida con semilla %d" % s)
+
+
+func test_environment_does_not_change_the_match() -> void:
+	var settings := _settings(42, MazeSize.Tier.SMALL)
+	var a := MatchRunner.run(settings)
+	settings.environment = &"space"
+	var b := MatchRunner.run(settings)
+	check(a.sim.ticks == b.sim.ticks and a.sim.winner == b.sim.winner, "la ambientación cambió el resultado")
+
+
+## Un jugador que sigue las indicaciones, y otro que siempre corre, pasan por todos
+## los pasos y terminan ganando, con cualquier personaje.
+func test_tutorial_teaches_every_step() -> void:
+	for id in CharacterDatabase.IDS:
+		for hurry: bool in [false, true]:
+			var session := TutorialSession.create(id)
+			var seen: Array = [session.current]
+			session.step_changed.connect(func(step: TutorialSession.Step) -> void: seen.append(step))
+			var me := session.sim.participants[0]
+			for tick in 60 * 180:
+				if session.sim.is_finished():
+					break
+				var run := hurry or session.current == TutorialSession.Step.RUN
+				session.step(session.steer(me, session._goal(), run))
+			check(session.sim.winner == 0, "tutorial sin ganar: %s corriendo %s" % [id, hurry])
+			check(seen == range(TutorialSession.Step.size()), "pasos del tutorial de %s: %s" % [id, seen])
+
+
+func test_preferences_survive_and_accept_old_saves() -> void:
+	var p := Preferences.new()
+	p.language = "it"
+	p.music = 0
+	p.vibration = false
+	var copy := Preferences.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
+	check(copy.to_dict() == p.to_dict(), "preferencias distintas al recargar")
+	var old := Preferences.from_dict({})
+	check(old.music == 3 and old.effects == 3 and old.vibration and old.language == "", "mal valor inicial")
 
 
 # --- Utilidades ---

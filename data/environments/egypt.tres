@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentStyle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/environment_style.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environments/egypt.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"egypt"
+name_key = "ENV_EGYPT"
+atlas = ExtResource("2")
+decor_outside = true
+particle_color = Color(1, 0.88, 0.6, 0.55)
+particle_count = 34
+particle_size = 5.0
+particle_velocity = Vector2(210, 24)

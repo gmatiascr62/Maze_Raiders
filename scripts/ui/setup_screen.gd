@@ -12,6 +12,7 @@ var _sheet := VBoxContainer.new()
 var _selected: int = 0
 var _tier: int = GameManager.tier
 var _level: int = GameManager.difficulty
+var _environment: StringName = GameManager.environment_id
 
 
 func build() -> void:
@@ -49,9 +50,10 @@ func build() -> void:
 	if GameManager.setup_mode != "browse":
 		if GameManager.setup_mode == "quick":
 			side.add_child(UiKit.label(tr("MENU_MAZE"), 20))
-			_add_options(side, SIZES, _tier, func(i: int) -> void: _tier = i)
+			side.add_child(UiKit.options(SIZES.map(tr), _tier, func(i: int) -> void: _tier = i))
+			_add_environments(side)
 		side.add_child(UiKit.label(tr("MENU_DIFFICULTY"), 20))
-		_add_options(side, LEVELS, _level, func(i: int) -> void: _level = i)
+		side.add_child(UiKit.options(LEVELS.map(tr), _level, func(i: int) -> void: _level = i))
 		var play := UiKit.button(tr("MENU_PLAY"), _play, UiKit.ACCENT, 32)
 		play.custom_minimum_size.y = 70
 		side.add_child(play)
@@ -64,6 +66,7 @@ func _play() -> void:
 		GameManager.character_id = id
 		GameManager.tier = _tier as MazeSize.Tier
 		GameManager.difficulty = _level as BotDifficulty.Level
+		GameManager.environment_id = _environment
 		GameManager.start_quick()
 		return
 	var start := GameManager.start_season.bind(id, _level as BotDifficulty.Level)
@@ -75,7 +78,7 @@ func _play() -> void:
 
 func _select(index: int) -> void:
 	_selected = index
-	_highlight(_buttons, index)
+	UiKit.highlight(_buttons, index)
 	for child in _sheet.get_children():
 		child.queue_free()
 	var stats := _roster[index]
@@ -91,6 +94,12 @@ func _select(index: int) -> void:
 		var label := UiKit.label(line[0], line[1], line[2])
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		names.add_child(label)
+	# En partida rápida el lugar lo ocupan las opciones.
+	if GameManager.setup_mode != "quick":
+		var about := UiKit.label(tr("DESC_" + String(stats.id).to_upper()), 18, Color(1, 1, 1, 0.85))
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_sheet.add_child(about)
 	_add_bar("STAT_SPEED", stats.speed)
 	_add_bar("STAT_ACCELERATION", stats.acceleration)
 	_add_bar("STAT_STAMINA", stats.stamina)
@@ -129,21 +138,21 @@ func _add_bar(key: String, value: float) -> void:
 	row.add_child(UiKit.label(" %d" % int(value), 18))
 
 
-func _add_options(parent: Control, keys: Array, selected: int, on_select: Callable) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+## Ambientaciones, cada una con el dibujo de su tesoro; la primera opción las sortea.
+func _add_environments(parent: Control) -> void:
+	var ids: Array[StringName] = [&""]
+	ids.append_array(EnvironmentDatabase.IDS)
+	var title := UiKit.label("", 20)
+	parent.add_child(title)
+	var select := func(i: int) -> void:
+		_environment = ids[i]
+		title.text = tr("ENV_RANDOM" if i == 0 else EnvironmentDatabase.get_style(ids[i]).name_key)
+	var row := UiKit.options(ids.map(func(id: StringName) -> String: return "?" if id == &"" else ""), ids.find(_environment), select, 26)
+	for i in range(1, ids.size()):
+		var b := row.get_child(i) as Button
+		b.icon = EnvironmentDatabase.get_style(ids[i]).icon()
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.y = 54
 	parent.add_child(row)
-	var buttons: Array[Button] = []
-	for i in keys.size():
-		var b := UiKit.button(tr(keys[i]), func() -> void:
-			on_select.call(i)
-			_highlight(buttons, i), UiKit.BUTTON, 18)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(b)
-		buttons.append(b)
-	_highlight(buttons, selected)
-
-
-func _highlight(buttons: Array[Button], selected: int) -> void:
-	for i in buttons.size():
-		UiKit.paint(buttons[i], UiKit.ACCENT if i == selected else UiKit.BUTTON)
+	select.call(ids.find(_environment))

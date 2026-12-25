@@ -34,6 +34,7 @@ static func button(text: String, action: Callable, fill: Color = BUTTON, font_si
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", font_size)
 	paint(b, fill)
+	b.pressed.connect(func() -> void: AudioManager.play_effect("click", 0.5))
 	b.pressed.connect(action)
 	return b
 
@@ -45,6 +46,27 @@ static func paint(b: Button, fill: Color) -> void:
 	b.add_theme_stylebox_override("normal", box(fill, 16, PlayerColors.INK, 4))
 	b.add_theme_stylebox_override("hover", box(fill.lightened(0.08), 16, PlayerColors.INK, 4))
 	b.add_theme_stylebox_override("pressed", box(fill.darkened(0.2), 16, PlayerColors.INK, 4))
+
+
+## Fila de botones donde siempre hay uno elegido.
+static func options(texts: Array, selected: int, on_select: Callable, font_size: int = 18) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var buttons: Array[Button] = []
+	for i in texts.size():
+		var b := button(texts[i], func() -> void:
+			highlight(buttons, i)
+			on_select.call(i), BUTTON, font_size)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+		buttons.append(b)
+	highlight(buttons, selected)
+	return row
+
+
+static func highlight(buttons: Array[Button], selected: int) -> void:
+	for i in buttons.size():
+		paint(buttons[i], ACCENT if i == selected else BUTTON)
 
 
 ## Aplica a `control` los márgenes de la zona segura (muescas y bordes curvos).

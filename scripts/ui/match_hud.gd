@@ -30,6 +30,7 @@ var _human: int
 var _speed_buttons: Array[Button] = []
 var _camera_buttons: Array[Button] = []
 var _loading: ColorRect
+var _hint: PanelContainer
 
 
 func _ready() -> void:
@@ -143,6 +144,36 @@ func set_loading(active: bool) -> void:
 func show_message(text: String, seconds: float = 2.0) -> void:
 	_message.text = text
 	_message_left = seconds
+
+
+## Instrucción del tutorial, visible hasta la siguiente. Vacío la oculta.
+func show_hint(text: String) -> void:
+	if _hint:
+		_hint.queue_free()
+		_hint = null
+	if text == "":
+		return
+	_hint = UiKit.panel(Color(UiKit.PANEL, 0.92), UiKit.ACCENT)
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := UiKit.label(text, 26)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 600
+	_hint.add_child(label)
+	_root.add_child(_hint)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.offset_top = 76
+
+
+func show_tutorial_end() -> void:
+	var box := _open_overlay()
+	box.add_child(UiKit.label(tr("TUT_END_TITLE"), 46, PlayerColors.TREASURE))
+	var text := UiKit.label(tr("TUT_END_TEXT"), 24)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 620
+	box.add_child(text)
+	box.add_child(UiKit.button(tr("MENU_NEW_CHAMPIONSHIP"), next_requested.emit, UiKit.ACCENT))
+	box.add_child(UiKit.button(tr("BTN_MENU"), menu_requested.emit))
 
 
 func show_pause() -> void:

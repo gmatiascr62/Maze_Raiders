@@ -13,6 +13,8 @@ var session: MatchSession
 @onready var _gates: Node2D = $Gates
 @onready var _actors: Node2D = $Actors
 @onready var _treasure: TreasureView = $Treasure
+@onready var _guide: PathGuide = $Guide
+@onready var _weather: WeatherView = $Weather
 @onready var _camera: Camera2D = $Camera
 @onready var _hud: MatchHud = $Hud
 
@@ -24,22 +26,30 @@ var _log := InputLog.new()
 var _ready_to_play: bool = false
 var _speed: int = 1
 var _followed: int = -1
+var _tutorial: TutorialSession
+var _countdown: int = 0
 
 
 func _ready() -> void:
-	var settings := GameManager.build_settings()
-	_human = settings.human_index
-	session = MatchSession.new(settings)
+	session = GameManager.build_session()
+	_tutorial = session as TutorialSession
+	_human = session.settings.human_index
 	var sim := session.sim
-	_maze_view.build(session.maze)
+	var style := EnvironmentDatabase.get_style(session.settings.environment)
+	_maze_view.build(session.maze, style)
+	_treasure.style = style
+	_weather.setup(style)
+	AudioManager.play_environment(style.id)
 	for p in sim.participants:
 		var gate := GateView.new()
+		gate.style = style
 		gate.color = PlayerColors.ALL[p.index]
 		gate.position = MazeData.cell_to_world(p.base_cell)
 		_gates.add_child(gate)
 		_gate_views.append(gate)
 		var view := CharacterView.new()
 		view.setup(p, PlayerColors.ALL[p.index], p.index == _human)
+		view.stepped.connect(_on_stepped.bind(p))
 		_actors.add_child(view)
 		_views.append(view)
 	_hud.controls.pause_pressed.connect(_pause)
@@ -54,11 +64,15 @@ func _ready() -> void:
 		await _restore()
 	sim.treasure_picked.connect(_on_picked)
 	sim.treasure_stolen.connect(_on_stolen)
+	sim.stun_ended.connect(_on_stun_ended)
 	sim.finished.connect(_on_finished)
 	_ready_to_play = true
 	_sync(0.0)
 	_camera.reset_smoothing()
-	if _human >= 0:
+	if _tutorial:
+		_tutorial.step_changed.connect(_on_tutorial_step)
+		_on_tutorial_step(_tutorial.current)
+	elif _human >= 0:
 		_hud.show_message(tr("MSG_START"))
 	if sim.is_finished():
 		_on_finished(sim.winner)
@@ -98,7 +112,29 @@ func _sync(delta: float) -> void:
 		_treasure.position += Vector2(0, -78)
 	if _human >= 0:
 		_gate_views[_human].highlighted = sim.carrier == _human
+	if _tutorial:
+		_guide.points = _tutorial.guide()
+	_update_sound()
 	_hud.refresh(delta)
+
+
+## Lo que suena depende solo de lo que el jugador puede saber en ese momento.
+func _update_sound() -> void:
+	var sim := session.sim
+	if sim.is_finished():
+		return
+	if sim.carrier == MatchSim.NOBODY:
+		AudioManager.mood = AudioManager.Mood.EXPLORE
+	else:
+		AudioManager.mood = AudioManager.Mood.HOME if sim.carrier == _human else AudioManager.Mood.CHASE
+	if _human < 0:
+		return
+	var left := ceili(sim.participants[_human].stun_left)
+	AudioManager.muffled = left > 0
+	if left != _countdown:
+		_countdown = left
+		if left > 0:
+			AudioManager.play_effect("tick", 0.5)
 
 
 func _update_camera() -> void:
@@ -131,11 +167,14 @@ func _suspend() -> void:
 
 func _leave() -> void:
 	_suspend()
-	GameManager.go_to("menu" if GameManager.mode == GameManager.Mode.QUICK else "hub")
+	GameManager.go_to("hub" if GameManager.is_official() else "menu")
 
 
 func _on_next() -> void:
-	if GameManager.mode == GameManager.Mode.QUICK:
+	if _tutorial:
+		GameManager.setup_mode = "championship"
+		GameManager.go_to("setup")
+	elif GameManager.mode == GameManager.Mode.QUICK:
 		GameManager.start_quick()
 	else:
 		GameManager.go_to("hub")
@@ -160,15 +199,44 @@ func _pause() -> void:
 	if get_tree().paused or session.sim.is_finished():
 		return
 	get_tree().paused = true
+	AudioManager.muffled = true
 	_hud.show_pause()
 
 
 func _resume() -> void:
 	_hud.close_overlay()
+	AudioManager.muffled = false
 	get_tree().paused = false
 
 
+func _on_stepped(p: Participant) -> void:
+	if p.index == (_human if _human >= 0 else _followed) and _ready_to_play:
+		AudioManager.play_effect("run" if p.running else "step", 0.3 if p.running else 0.2, randf_range(0.88, 1.12))
+
+
+func _on_stun_ended(index: int) -> void:
+	if index == _human:
+		AudioManager.play_effect("recover", 0.7)
+		AudioManager.vibrate(80)
+
+
+func _on_tutorial_step(step: TutorialSession.Step) -> void:
+	if step != TutorialSession.Step.DONE:
+		_hud.show_hint(tr("TUT_" + TutorialSession.Step.keys()[step]).format({"name": _tutorial.thief_name()}))
+		if step != TutorialSession.Step.MOVE:
+			AudioManager.play_effect("tick", 0.6, 1.5)
+	else:
+		_hud.show_hint("")
+
+
 func _on_picked(index: int) -> void:
+	# Al saltar al resultado no hay que amontonar los sonidos de toda la partida.
+	if _ready_to_play:
+		AudioManager.play_effect("pickup", 0.8 if index == _human else 0.35)
+	if index == _human:
+		AudioManager.vibrate(60)
+	if _tutorial:
+		return
 	if index == _human:
 		_hud.show_message(tr("MSG_FOUND") + " " + tr("MSG_RETURN"), 3.0)
 	else:
@@ -176,6 +244,16 @@ func _on_picked(index: int) -> void:
 
 
 func _on_stolen(thief: int, victim: int) -> void:
+	if victim == _human and _human >= 0:
+		AudioManager.play_effect("robbed", 0.9)
+		AudioManager.play_effect("stun", 0.4)
+		AudioManager.vibrate(350)
+	elif _ready_to_play:
+		AudioManager.play_effect("steal", 0.9 if thief == _human else 0.35)
+		if thief == _human:
+			AudioManager.vibrate(120)
+	if _tutorial:
+		return
 	if victim == _human:
 		_hud.show_message(tr("MSG_ROBBED"), 3.0)
 	elif thief == _human:
@@ -191,12 +269,19 @@ func _show_rival_has(index: int) -> void:
 
 func _on_finished(winner: int) -> void:
 	_views[winner].victorious = true
-	var official := GameManager.mode != GameManager.Mode.QUICK
+	var official := GameManager.is_official()
 	if official:
 		GameManager.complete(GameManager.fixture, MatchResult.from_sim(session.sim))
+	AudioManager.play_ending(winner == _human or _human < 0)
 	if _human >= 0:
+		AudioManager.vibrate(250)
 		_hud.show_message(tr("RESULT_VICTORY" if winner == _human else "RESULT_DEFEAT"), RESULT_DELAY)
 	else:
 		_hud.show_message(tr("RESULT_WINNER").format({"name": session.sim.participants[winner].stats.display_name}), RESULT_DELAY)
 	await get_tree().create_timer(RESULT_DELAY).timeout
-	_hud.show_result(official)
+	if _tutorial:
+		GameManager.preferences.tutorial_done = true
+		GameManager.save()
+		_hud.show_tutorial_end()
+	else:
+		_hud.show_result(official)

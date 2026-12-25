@@ -1,8 +1,9 @@
 class_name GateView
 extends Node2D
-## Entrada de un participante: alfombra y banderines de su color.
+## Entrada de un participante: base de la ambientación con el color de su dueño.
 
 var color: Color = Color.WHITE
+var style: EnvironmentStyle
 var highlighted: bool = false:
 	set(value):
 		highlighted = value
@@ -22,10 +23,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := MazeData.TILE * 0.42
-	draw_circle(Vector2.ZERO, r + 3.0, PlayerColors.INK, true, -1.0, true)
-	draw_circle(Vector2.ZERO, r - 1.0, color, true, -1.0, true)
-	draw_circle(Vector2.ZERO, r - 9.0, color.lightened(0.45), true, -1.0, true)
-	draw_circle(Vector2.ZERO, r - 15.0, color, true, -1.0, true)
+	draw_texture_rect_region(style.atlas, Rect2(Vector2.ONE * -r * 1.2, Vector2.ONE * r * 2.4), style.base_region())
+	draw_circle(Vector2.ZERO, r - 5.0, PlayerColors.INK, true, -1.0, true)
+	draw_circle(Vector2.ZERO, r - 8.0, color, true, -1.0, true)
+	draw_circle(Vector2.ZERO, r - 12.0, color.lightened(0.45), true, -1.0, true)
+	draw_circle(Vector2.ZERO, r - 16.0, color, true, -1.0, true)
 	var star := PackedVector2Array()
 	for i in 10:
 		star.append(Vector2.from_angle(-PI / 2 + i * PI / 5) * (19.0 if i % 2 == 0 else 8.5))

@@ -9,6 +9,9 @@ const FEET_Y := 30.0
 ## Altura, desde arriba, del eje sobre el que se inclina el cuerpo.
 const HIPS := 0.8
 
+## Un pie tocó el suelo.
+signal stepped
+
 enum View { FRONT, SIDE, BACK }
 
 var participant: Participant
@@ -31,7 +34,10 @@ func setup(p: Participant, p_color: Color, human: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var before := floori(_phase / PI)
 	_phase += participant.velocity.length() * delta * 0.045
+	if floori(_phase / PI) > before:
+		stepped.emit()
 	queue_redraw()
 
 

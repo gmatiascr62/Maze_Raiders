@@ -39,6 +39,10 @@ func build() -> void:
 	_add_confetti()
 
 
+func theme_music() -> String:
+	return "ceremony"
+
+
 func _step(stats: CharacterStats, place: int) -> Control:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_END

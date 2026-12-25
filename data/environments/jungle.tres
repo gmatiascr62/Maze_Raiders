@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentStyle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/environment_style.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environments/jungle.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"jungle"
+name_key = "ENV_JUNGLE"
+atlas = ExtResource("2")
+decor_outside = true
+particle_color = Color(0.85, 1, 0.45, 0.75)
+particle_count = 22
+particle_size = 6.0
+particle_velocity = Vector2(14, -18)

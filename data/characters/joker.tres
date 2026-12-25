@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 id = &"joker"
-display_name = "Joker"
+display_name = "Truco"
 animal_key = "ANIMAL_MONKEY"
 specialty_key = "SPEC_TRICKS"
 speed = 50.0

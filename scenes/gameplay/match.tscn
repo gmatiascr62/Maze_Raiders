@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/match_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/gameplay/maze_view.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/gameplay/treasure_view.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/match_hud.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/gameplay/weather_view.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/gameplay/path_guide.gd" id="6"]
 
 [node name="Match" type="Node2D"]
 script = ExtResource("1")
@@ -12,6 +14,9 @@ script = ExtResource("1")
 script = ExtResource("2")
 
 [node name="Gates" type="Node2D" parent="."]
+
+[node name="Guide" type="Node2D" parent="."]
+script = ExtResource("6")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -24,5 +29,9 @@ position_smoothing_enabled = true
 position_smoothing_speed = 9.0
 process_callback = 0
 
+[node name="Weather" type="CanvasLayer" parent="."]
+script = ExtResource("5")
+
 [node name="Hud" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("4")

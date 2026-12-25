@@ -104,6 +104,12 @@ func tier_for(fixture: Fixture) -> MazeSize.Tier:
 	return MazeSize.Tier.GIANT
 
 
+## Ambientación de la jornada; las semifinales y la final también tienen la suya.
+func environment_for(fixture: Fixture) -> StringName:
+	var day := fixture.round_index + (0 if fixture.stage == Stage.LEAGUE else LeagueSchedule.ROUNDS + fixture.stage - Stage.SEMIFINAL)
+	return EnvironmentDatabase.draw(seed_value, LeagueSchedule.ROUNDS + 2)[day]
+
+
 ## La semilla depende solo de la temporada y la partida: observar o simular da
 ## exactamente el mismo resultado.
 func settings_for(fixture: Fixture) -> MatchSettings:
@@ -111,6 +117,7 @@ func settings_for(fixture: Fixture) -> MatchSettings:
 	settings.seed_value = hash([seed_value, fixture.key()])
 	settings.tier = tier_for(fixture)
 	settings.difficulty = difficulty
+	settings.environment = environment_for(fixture)
 	settings.human_index = fixture.ids.find(player_id)
 	for id in fixture.ids:
 		settings.characters.append(CharacterDatabase.get_character(id))

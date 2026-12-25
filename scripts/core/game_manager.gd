@@ -1,7 +1,7 @@
 extends Node
 ## Estado de la aplicación: guardado, campeonato activo y navegación entre pantallas.
 
-enum Mode { QUICK, CHAMPIONSHIP, SPECTATOR }
+enum Mode { QUICK, CHAMPIONSHIP, SPECTATOR, TUTORIAL }
 
 const SCENES := {
 	"menu": "res://scenes/menus/main_menu.tscn",
@@ -9,16 +9,20 @@ const SCENES := {
 	"hub": "res://scenes/menus/championship_hub.tscn",
 	"history": "res://scenes/menus/history_screen.tscn",
 	"ceremony": "res://scenes/menus/ceremony_screen.tscn",
+	"settings": "res://scenes/menus/settings_screen.tscn",
 	"match": "res://scenes/gameplay/match.tscn",
 }
 
 var mode: Mode = Mode.QUICK
 var season: TournamentSeason
 var history := CareerHistory.new()
+var preferences := Preferences.new()
 ## Preferencias de la última partida rápida.
 var character_id: StringName = &"max"
 var tier: MazeSize.Tier = MazeSize.Tier.SMALL
 var difficulty: BotDifficulty.Level = BotDifficulty.Level.NORMAL
+## Ambientación elegida, o vacío para sortearla en cada partida.
+var environment_id: StringName = &""
 ## Qué configura la pantalla de selección: "quick", "championship" o "browse".
 var setup_mode: String = "quick"
 
@@ -30,6 +34,7 @@ var _suspended: Dictionary = {}
 
 func _ready() -> void:
 	_load()
+	preferences.apply_language()
 
 
 func go_to(screen: String) -> void:
@@ -56,20 +61,35 @@ func start_quick() -> void:
 	go_to("match")
 
 
+func start_tutorial() -> void:
+	mode = Mode.TUTORIAL
+	fixture = null
+	go_to("match")
+
+
+func is_official() -> bool:
+	return mode == Mode.CHAMPIONSHIP or mode == Mode.SPECTATOR
+
+
 func play_fixture(target: Fixture) -> void:
 	mode = Mode.CHAMPIONSHIP if target.ids.has(season.player_id) else Mode.SPECTATOR
 	fixture = target
 	go_to("match")
 
 
-func build_settings() -> MatchSettings:
-	if mode != Mode.QUICK:
-		return season.settings_for(fixture)
+func build_session() -> MatchSession:
+	if mode == Mode.TUTORIAL:
+		return TutorialSession.create(character_id)
+	return MatchSession.new(season.settings_for(fixture) if is_official() else _quick_settings())
+
+
+func _quick_settings() -> MatchSettings:
 	var settings := MatchSettings.new()
 	settings.seed_value = randi()
 	settings.tier = tier
 	settings.difficulty = difficulty
 	settings.human_index = 0
+	settings.environment = environment_id if environment_id != &"" else EnvironmentDatabase.IDS.pick_random()
 	settings.characters.append(CharacterDatabase.get_character(character_id))
 	var rivals := CharacterDatabase.IDS.duplicate()
 	rivals.erase(character_id)
@@ -110,7 +130,9 @@ func save() -> void:
 		"season": season.to_dict() if season else null,
 		"history": history.to_dict(),
 		"suspended": _suspended,
-		"quick": {"character": String(character_id), "tier": tier, "difficulty": difficulty},
+		"quick": {"character": String(character_id), "tier": tier, "difficulty": difficulty,
+				"environment": String(environment_id)},
+		"preferences": preferences.to_dict(),
 	})
 
 
@@ -125,6 +147,9 @@ func _load() -> void:
 	character_id = StringName(data["quick"]["character"])
 	tier = int(data["quick"]["tier"]) as MazeSize.Tier
 	difficulty = int(data["quick"]["difficulty"]) as BotDifficulty.Level
+	# Los guardados anteriores a la versión 0.5 no traen estos datos.
+	environment_id = StringName(data["quick"].get("environment", ""))
+	preferences = Preferences.from_dict(data.get("preferences", {}))
 
 
 func _app_version() -> String:

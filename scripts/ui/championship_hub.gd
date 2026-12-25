@@ -11,7 +11,14 @@ func build() -> void:
 	if season.stage == TournamentSeason.Stage.FINISHED:
 		GameManager.go_to.call_deferred("ceremony")
 		return
-	add_header("%s %d  ·  %s" % [tr("SEASON"), season.number, _stage_name(season)])
+	var header := add_header("%s %d  ·  %s" % [tr("SEASON"), season.number, _stage_name(season)])
+	var style := EnvironmentDatabase.get_style(season.environment_for(season.current_fixtures()[0]))
+	header.add_child(UiKit.label(tr(style.name_key), 26))
+	var icon := TextureRect.new()
+	icon.texture = style.icon()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2(48, 48)
+	header.add_child(icon)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 16)

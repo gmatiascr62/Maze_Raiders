@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentStyle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/environment_style.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environments/space.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"space"
+name_key = "ENV_SPACE"
+atlas = ExtResource("2")
+decor_outside = false
+particle_color = Color(0.6, 0.95, 1, 0.5)
+particle_count = 20
+particle_size = 4.0
+particle_velocity = Vector2(-10, -22)

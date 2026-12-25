@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnvironmentStyle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/environment_style.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environments/ice.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ice"
+name_key = "ENV_ICE"
+atlas = ExtResource("2")
+decor_outside = true
+particle_color = Color(1, 1, 1, 0.9)
+particle_count = 60
+particle_size = 8.0
+particle_velocity = Vector2(-26, 95)

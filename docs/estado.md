@@ -51,15 +51,32 @@ simulación, semifinales, premiación e historial, cerrando la app a mitad de pa
 En 3 ligas completas entre bots (30 partidas por personaje) hubo entre 5 y 14
 victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste fino.
 
-## Fase 4: presentación (en curso)
+## Fase 4: presentación
 
-- Arte final de los 21 personajes integrado, con retrato y animación por piezas
-  (pasos, carrera, aturdimiento, festejo).
-- Para reemplazar un personaje: `python3 tools/import_character.py <id> <lámina>`, con una
+Implementado y con pruebas:
+
+- Arte final de los 21 personajes, con retrato, descripción y animación por piezas.
+  Para reemplazar uno: `python3 tools/import_character.py <id> <lámina>`, con una
   lámina de tres vistas (frente, perfil derecho, espalda) y fondo transparente.
+- Seis ambientaciones (`data/environments`): baldosas, adornos, partículas, tesoro,
+  bases, música y sonido ambiente propios. Se dibujan con
+  `tools/generate_environments.py`. No cambian el resultado de una partida.
+- Sorteo por jornada a partir de la semilla de temporada: cada una sale dos veces
+  entre las 10 jornadas, las semifinales y la final, nunca dos seguidas.
+- Música original en tres capas sincronizadas (exploración, persecución, regreso),
+  temas de menú y ceremonia, victoria, derrota y efectos. Todo se sintetiza con
+  `tools/generate_audio.py`, sin material de terceros.
+- Tutorial con las reglas reales y un rival guionado. La prueba lo completa con los
+  21 personajes, caminando y corriendo.
+- Configuración: idioma, música, efectos y vibración por separado.
+
+**Sin verificar:** cómo suena (se controlaron volumen, saturación y largo de las
+capas, no hubo escucha), la vibración y el rendimiento en un teléfono.
 
 ## Decisiones
 
+- El mono se llama "Truco". Su identificador interno sigue siendo `joker` para no
+  romper los campeonatos guardados.
 - El segundo y tercer puesto del podio se ordenan por la clasificación de la liga.
 - Tiempos de inmunidad y aturdimiento según `Prompt_maestro` (3 s), no según la
   imagen de referencia (2 s y 1,5 s). Se ajustan en `balance.tres`.
@@ -72,10 +89,6 @@ victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste f
 
 - Duraciones: entre bots, la mediana ronda 30 s (pequeño), 45 s (mediano), 60 s
   (grande) y 2-5 min (gigante), por debajo del objetivo de la imagen de referencia.
-- Castillo provisional; faltan descripciones de personajes y 5 ambientaciones, con
-  su sorteo por jornada (fase 4).
-- Audio, tutorial y configuración (fase 4).
 - Publicidad, compras, firma de producción y AAB (fase 5).
-- Revisar el nombre "Joker" antes de publicar.
 - Confirmar el identificador `com.gmatiascr62.mazeraiders`: no puede cambiarse una
   vez publicado.

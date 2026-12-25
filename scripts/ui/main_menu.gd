@@ -1,6 +1,5 @@
 extends Screen
-## Menú principal. Tutorial, configuración y "quitar publicidad" llegan con las
-## fases que los implementan.
+## Menú principal. "Quitar publicidad" llega con la fase que lo implementa.
 
 
 func build() -> void:
@@ -14,14 +13,19 @@ func build() -> void:
 	art.anchor_right = 0.62
 	_safe.anchor_left = 0.62
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	body.add_theme_constant_override("separation", 16)
-	if GameManager.has_active_season():
+	body.add_theme_constant_override("separation", 12)
+	# Se destaca lo que conviene tocar primero: el tutorial, la primera vez.
+	var active := GameManager.has_active_season()
+	var newcomer := not active and not GameManager.preferences.tutorial_done and GameManager.history.seasons_started == 0
+	if active:
 		_add(tr("MENU_CONTINUE"), GameManager.go_to.bind("hub"), UiKit.ACCENT)
 	_add(tr("MENU_NEW_CHAMPIONSHIP"), _open_setup.bind("championship"),
-			UiKit.BUTTON if GameManager.has_active_season() else UiKit.ACCENT)
+			UiKit.BUTTON if active or newcomer else UiKit.ACCENT)
 	_add(tr("MENU_QUICK_MATCH"), _open_setup.bind("quick"))
 	_add(tr("MENU_CHARACTERS"), _open_setup.bind("browse"))
 	_add(tr("MENU_HISTORY"), GameManager.go_to.bind("history"))
+	_add(tr("MENU_TUTORIAL"), GameManager.start_tutorial, UiKit.ACCENT if newcomer else UiKit.BUTTON)
+	_add(tr("MENU_SETTINGS"), GameManager.go_to.bind("settings"))
 
 
 func go_back() -> void:
@@ -29,8 +33,8 @@ func go_back() -> void:
 
 
 func _add(text: String, action: Callable, color: Color = UiKit.BUTTON) -> void:
-	var button := UiKit.button(text, action, color, 30)
-	button.custom_minimum_size.y = 84
+	var button := UiKit.button(text, action, color, 28)
+	button.custom_minimum_size.y = 76
 	body.add_child(button)
 
 
