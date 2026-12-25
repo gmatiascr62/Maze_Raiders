@@ -53,7 +53,7 @@ victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste f
 
 ## Fase 4: presentación (en curso)
 
-- Arte final integrado: Cerebro. Los demás siguen con dibujo provisional.
+- Arte final integrado: Cerebro y Sombra. Los demás siguen con dibujo provisional.
 - Para sumar un personaje: `python3 tools/import_character.py <id> <lámina>`, con una
   lámina de tres vistas (frente, perfil derecho, espalda) y fondo transparente.
 

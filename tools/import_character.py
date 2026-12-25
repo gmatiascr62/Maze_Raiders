@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-CELL_W, CELL_H, BODY_H = 224, 232, 224
+CELL_W, CELL_H, BODY_H = 320, 232, 224
 BOOT_CUT = 0.81  # altura a la que empiezan las botas
 LEG_OVERLAP = 14  # píxeles de pierna que quedan ocultos detrás del cuerpo
 HEAD_SHARE = 0.56  # parte superior del cuerpo que entra en el retrato
@@ -77,13 +77,25 @@ for x, filled in enumerate(columns):
 if len(views) != 3:
     sys.exit(f"{cid}: se esperaban 3 vistas separadas y se encontraron {len(views)}")
 
-scale = min(BODY_H / max(v[3] - v[1] for v in views), CELL_W / max(v[2] - v[0] for v in views))
+
+def middle(box, top, bottom):
+    """Centro horizontal de lo dibujado entre dos alturas (0 arriba, 1 abajo)."""
+    x0, y0, x1, y1 = box
+    rows = solid[y0 + int((y1 - y0) * top):y0 + int((y1 - y0) * bottom), x0:x1]
+    cols = np.where(rows.any(0))[0]
+    return (cols[0] + cols[-1]) / 2
+
+
+# Se centra por las botas: colas y capas no deben correr el cuerpo.
+feet = [middle(v, 0.95, 1.0) for v in views]
+reach = max(max(f, v[2] - v[0] - f) for f, v in zip(feet, views))
+scale = min(BODY_H / max(v[3] - v[1] for v in views), CELL_W / 2 / reach)
 sheet = Image.new("RGBA", (CELL_W * 3, CELL_H * 2))  # fila 0: cuerpo; fila 1: botas
 for i, box in enumerate(views):
     view = image.crop(box)
     view = view.resize((round(view.width * scale), round(view.height * scale)), Image.LANCZOS)
     cell = Image.new("RGBA", (CELL_W, CELL_H))
-    cell.paste(view, ((CELL_W - view.width) // 2, CELL_H - view.height))
+    cell.paste(view, (round(CELL_W / 2 - feet[i] * scale), CELL_H - view.height))
     for row, part in enumerate(split_boots(cell)):
         sheet.paste(part, (i * CELL_W, row * CELL_H))
 sheet.save(ROOT / f"assets/characters/{cid}_sheet.png")
@@ -92,8 +104,8 @@ clothes = re.search(r"clothes = Color\(([^)]*)\)", (ROOT / f"data/characters/{ci
 tint = [float(v) * 255 for v in clothes.group(1).split(",")[:3]]
 light = tuple(int(c * 0.3 + o * 0.7) for c, o in zip(tint, (207, 232, 255)))
 x0, y0, x1, y1 = views[0]
-side = max((y1 - y0) * HEAD_SHARE, (x1 - x0) * 0.9) * 1.04
-cx, top = (x0 + x1) / 2, y0 - side * 0.03
+side = (y1 - y0) * HEAD_SHARE * 1.12
+cx, top = x0 + middle(views[0], 0.0, 0.35), y0 - side * 0.05
 head = image.crop((round(cx - side / 2), round(top), round(cx + side / 2), round(top + side))).resize((640, 640), Image.LANCZOS)
 mask = Image.new("L", (640, 640))
 ImageDraw.Draw(mask).ellipse((8, 8, 631, 631), fill=255)
