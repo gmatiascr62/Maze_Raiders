@@ -75,7 +75,7 @@ capas, no hubo escucha), la vibración y el rendimiento en un teléfono.
 
 ## Decisiones
 
-- Ocho personajes son mujeres (`feminine` en sus datos): Sombra, Cobra, Rayo, Pixel,
+- Siete personajes son mujeres (`feminine` en sus datos): Sombra, Rayo, Pixel,
   Púas, Scout, Turbo y Ninja. Los mensajes dirigidos al jugador no asumen género.
 - El mono se llama "Truco". Su identificador interno sigue siendo `joker` para no
   romper los campeonatos guardados.
