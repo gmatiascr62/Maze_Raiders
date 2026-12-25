@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"sombra"
 display_name = "Sombra"
 animal_key = "ANIMAL_PANTHER"
+feminine = true
 specialty_key = "SPEC_AMBUSH"
 speed = 52.0
 acceleration = 56.0

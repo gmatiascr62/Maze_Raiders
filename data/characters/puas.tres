@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"puas"
 display_name = "Púas"
 animal_key = "ANIMAL_HEDGEHOG"
+feminine = true
 specialty_key = "SPEC_REFLEXES"
 speed = 50.0
 acceleration = 66.0

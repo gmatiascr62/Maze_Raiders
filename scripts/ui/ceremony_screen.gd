@@ -7,11 +7,12 @@ const HEIGHTS := [190.0, 130.0, 90.0]
 func build() -> void:
 	var season := GameManager.season
 	var champion := season.champion()
+	var stats := CharacterDatabase.get_character(champion)
 	var mine := champion == season.player_id
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(UiKit.label("%s %d" % [tr("SEASON"), season.number], 24))
-	body.add_child(UiKit.label(tr("CEREMONY_YOU") if mine else tr("CEREMONY_CHAMPION").format(
-			{"name": CharacterDatabase.get_character(champion).display_name}), 52, UiKit.ACCENT))
+	body.add_child(UiKit.label(tr("CEREMONY_YOU") if mine else tr(
+			"CEREMONY_CHAMPION_F" if stats.feminine else "CEREMONY_CHAMPION").format({"name": stats.display_name}), 52, UiKit.ACCENT))
 	# El resto del podio se ordena por la clasificación de la liga.
 	var order: Array[StringName] = [champion]
 	var table := season.standings()

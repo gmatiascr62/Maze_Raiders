@@ -5,6 +5,8 @@ extends Resource
 @export var id: StringName
 @export var display_name: String
 @export var animal_key: String
+## Para los textos que cambian según el género.
+@export var feminine: bool = false
 @export var specialty_key: String
 
 @export_group("Atributos físicos")

@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"pixel"
 display_name = "Pixel"
 animal_key = "ANIMAL_MOUSE"
+feminine = true
 specialty_key = "SPEC_MEMORY"
 speed = 48.0
 acceleration = 56.0
