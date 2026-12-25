@@ -39,20 +39,44 @@ def label(mask):
     return parts
 
 
-def hanging(mask, rgb, height, profile):
-    """Colas, alas y manos que cuelgan junto a las botas: zonas de color que se salen
-    del ancho de las suelas, con su contorno. De perfil solo puede ser hacia atrás:
-    adelante asoma la otra bota."""
+def hanging(mask, rgb, height):
+    """De perfil: colas, alas y manos que cuelgan junto a las botas, o sea zonas de color
+    que se salen de las suelas hacia atrás, con su contorno. Adelante asoma la otra bota."""
     margin, sole = round(height * 0.016), max(3, round(height * 0.03))
     soles = np.where(mask[-sole:].any(0))[0]
     out = np.zeros_like(mask)
     for part in label(mask & (rgb.max(2) > 58)):
         if part[:, 0].max() >= len(mask) - sole:
             continue
-        if part[:, 1].min() < soles[0] - margin or (not profile and part[:, 1].max() > soles[-1] + margin):
+        if part[:, 1].min() < soles[0] - margin:
             out[part[:, 0], part[:, 1]] = True
     grown = Image.fromarray(out).convert("L").filter(ImageFilter.MaxFilter(margin * 2 + 1))
     return mask & (np.asarray(grown) > 0)
+
+
+def draped(data, cut):
+    """De frente y de espaldas: colas y ropa que cuelgan por delante de las botas. Son
+    zonas de color que no llegan a la suela y que tapan el hueco entre las dos botas o
+    se salen de su ancho. Devuelve su máscara, con contorno."""
+    solid = data[..., 3] > 40
+    soles = np.where(solid[-6:].any(0))[0]
+    step = np.diff(soles).argmax()
+    gap = (soles[step] + soles[step + 1]) // 2
+    out, rest = np.zeros_like(solid), np.zeros_like(solid)
+    for part in label(solid & (data[..., :3].max(2) > 40)):
+        y, x = part[:, 0], part[:, 1]
+        if y.max() < cut:
+            continue
+        outside = x.min() < soles[0] - 4 or x.max() > soles[-1] + 4
+        between = ((x == gap) & (y > cut + 6)).any()
+        hangs = y.max() < CELL_H - 12 and (outside or between)
+        (out if hangs else rest)[y, x] = True
+
+    def grow(mask, size):
+        return np.asarray(Image.fromarray(mask).convert("L").filter(ImageFilter.MaxFilter(size))) > 0
+
+    # El contorno compartido queda con la cola; los restos sueltos de línea también.
+    return grow(out, 7) & ~rest | grow(out, 21) & ~grow(rest, 9)
 
 
 def split_boots(cell, profile):
@@ -69,7 +93,8 @@ def split_boots(cell, profile):
             continue
         boots[y, x] = True
         stack += [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)]
-    boots &= ~hanging(boots, data[..., :3], BODY_H, profile)
+    whole = boots.copy()
+    boots &= ~(hanging(boots, data[..., :3], BODY_H) if profile else draped(data, cut))
     # Borde suavizado de las botas.
     grown = boots.copy()
     grown[cut:, 1:] |= boots[cut:, :-1]
@@ -83,6 +108,14 @@ def split_boots(cell, profile):
     legs = grown.copy()
     legs[cut - LEG_OVERLAP:cut] |= boots[cut]
     data[~legs] = 0
+    # La bota sigue un poco por detrás de lo que le cuelga delante: al dar el paso no
+    # debe quedar una rendija.
+    for x in range(CELL_W if not profile else 0):
+        for y in range(CELL_H - 2, cut, -1):
+            if boots[y, x] and whole[y - 1, x] and not boots[y - 1, x]:
+                top = max(cut, y - 6)
+                hole = ~boots[top:y, x] & whole[top:y, x]
+                data[top:y, x][hole] = data[min(y + 2, CELL_H - 1), x]
     return Image.fromarray(body), Image.fromarray(data)
 
 
@@ -137,7 +170,7 @@ def near_leg(box):
     filled = np.zeros_like(filled)
     for part in ground:
         filled[part[:, 0], part[:, 1]] = True
-    filled &= ~hanging(filled, legs[..., :3], height, True)
+    filled &= ~hanging(filled, legs[..., :3], height)
     toe = np.where(filled[-max(3, round(height * 0.012)):].any(0))[0].max()
     colored = filled & (legs[..., :3].max(2) > 58)
     keep = np.zeros_like(filled)

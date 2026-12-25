@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = &"fantasma"
 display_name = "Fantasma"
 animal_key = "ANIMAL_CHAMELEON"
+feminine = true
 specialty_key = "SPEC_ESCAPE"
 speed = 46.0
 acceleration = 58.0

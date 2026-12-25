@@ -43,7 +43,7 @@ ANIMAL_HARE,Liebre,Hare,Lepre,Lebre
 ANIMAL_BLACK_CAT,Gata negra,Black cat,Gatta nera,Gata preta
 ANIMAL_BEAR,Oso,Bear,Orso,Urso
 ANIMAL_HYENA,Hiena,Hyena,Iena,Hiena
-ANIMAL_CHAMELEON,Camaleón,Chameleon,Camaleonte,Camaleão
+ANIMAL_CHAMELEON,Camaleona,Chameleon,Camaleonte,Camaleoa
 ANIMAL_SQUIRREL,Ardilla,Squirrel,Scoiattolo,Esquilo
 ANIMAL_RHINO,Rinoceronte,Rhino,Rinoceronte,Rinoceronte
 ANIMAL_MONKEY,Mono,Monkey,Scimmia,Macaco
@@ -161,7 +161,7 @@ DESC_TURBO,Es la primera en arrancar y dobla sin frenar. Se cansa de esperar.,Sh
 DESC_NINJA,Se escapa por donde nadie mira. Tocarla ya es un logro.,Slips away where nobody looks. Just touching her is an achievement.,Scappa dove nessuno guarda. Riuscire a toccarla è già un successo.,Escapa por onde ninguém olha. Conseguir tocá-la já é uma façanha.
 DESC_ROCKY,"Tranquilo, firme y parejo. Nunca es el más rápido, siempre está cerca.","Calm, steady and even. Never the fastest, always close by.","Calmo, solido e costante. Mai il più veloce, sempre vicino.","Calmo, firme e constante. Nunca é o mais rápido, sempre está por perto."
 DESC_LOCO,Ni él sabe qué va a hacer. Por eso es tan difícil de anticipar.,Not even he knows what he will do next. That is why he is so hard to predict.,Nemmeno lui sa cosa farà. Per questo è così difficile da prevedere.,Nem ele sabe o que vai fazer. Por isso é tão difícil de prever.
-DESC_FANTASMA,"Aparece, agarra el tesoro y desaparece. Lo suyo es no dejarse encontrar.","Shows up, grabs the treasure and vanishes. Not being found is his art.","Appare, prende il tesoro e sparisce. La sua arte è non farsi trovare.","Aparece, pega o tesouro e some. Sua arte é não ser encontrado."
+DESC_FANTASMA,"Escurridiza como ninguna. Aparece, agarra el tesoro y desaparece antes de que la veas.","Slippery like no other. She shows up, grabs the treasure and vanishes before you see her.","Sfuggente come nessuna. Appare, prende il tesoro e sparisce prima che tu la veda.","Escorregadia como nenhuma. Aparece, pega o tesouro e some antes que você a veja."
 DESC_RAYO,Rápida para pensar y para correr. Calcula el atajo mientras vos dudás.,Quick to think and quick to run. She works out the shortcut while you hesitate.,Svelta a pensare e a correre. Calcola la scorciatoia mentre tu esiti.,Rápida para pensar e para correr. Calcula o atalho enquanto você hesita.
 DESC_TANQUE,"Puede correr mucho más que los demás. Tarda en arrancar, pero no para.","Can keep running long after the others stop. Slow to start, impossible to stop.","Corre molto più a lungo degli altri. Parte piano, ma non si ferma.","Corre por muito mais tempo que os outros. Demora a arrancar, mas não para."
 DESC_JOKER,Amaga para un lado y sale para el otro. Todo le parece un juego.,Fakes one way and goes the other. Everything is a game to him.,Finge da una parte e va dall'altra. Per lui è tutto un gioco.,"Finge ir para um lado e sai para o outro. Para ele, tudo é brincadeira."
