@@ -43,7 +43,7 @@ runs:
     - name: Preparar exportación
       shell: bash
       run: |
-        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+        (yes || true) 2> /dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
         tools/prepare_android.sh "$HOME/.local/share/godot/export_templates/$GODOT.stable/android_source.zip"
         mkdir -p "$HOME/.config/godot" "$HOME/debug-signing" build
         if [ ! -f "$HOME/debug-signing/debug.keystore" ]; then
