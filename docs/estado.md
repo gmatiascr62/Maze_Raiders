@@ -53,8 +53,9 @@ victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste f
 
 ## Fase 4: presentación (en curso)
 
-- Arte final integrado: Cerebro y Sombra. Los demás siguen con dibujo provisional.
-- Para sumar un personaje: `python3 tools/import_character.py <id> <lámina>`, con una
+- Arte final de los 21 personajes integrado, con retrato y animación por piezas
+  (pasos, carrera, aturdimiento, festejo).
+- Para reemplazar un personaje: `python3 tools/import_character.py <id> <lámina>`, con una
   lámina de tres vistas (frente, perfil derecho, espalda) y fondo transparente.
 
 ## Decisiones
@@ -71,8 +72,8 @@ victorias, compatible con el azar. Hace falta una muestra mayor para un ajuste f
 
 - Duraciones: entre bots, la mediana ronda 30 s (pequeño), 45 s (mediano), 60 s
   (grande) y 2-5 min (gigante), por debajo del objetivo de la imagen de referencia.
-- Personajes y castillo provisionales; faltan arte y animaciones finales,
-  descripciones y 5 ambientaciones, con su sorteo por jornada (fase 4).
+- Castillo provisional; faltan descripciones de personajes y 5 ambientaciones, con
+  su sorteo por jornada (fase 4).
 - Audio, tutorial y configuración (fase 4).
 - Publicidad, compras, firma de producción y AAB (fase 5).
 - Revisar el nombre "Joker" antes de publicar.

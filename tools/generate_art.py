@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera el tileset provisional del castillo y los retratos. Requiere Pillow.
+"""Genera el tileset provisional del castillo. Requiere Pillow.
 
 Uso: python3 tools/generate_art.py
 """
@@ -80,12 +80,3 @@ for m in range(16):
 for i in range(8):
     atlas.paste(floor(i >= 4), (i * T, 2 * T))
 atlas.save(ROOT / "assets/tilesets/castle.png")
-
-# Retratos circulares tomados del arte de referencia: centro y radio.
-art = Image.open(ROOT / "assets/source/referencia_original.png").convert("RGBA")
-for name, (x, y, r) in {"max": (1172, 754, 98), "flash": (1001, 780, 50), "zorro": (1398, 784, 52)}.items():
-    p = art.crop((x - r, y - r, x + r, y + r)).resize((640, 640), Image.LANCZOS)
-    k = Image.new("L", (640, 640))
-    ImageDraw.Draw(k).ellipse((8, 8, 631, 631), fill=255)
-    p.putalpha(k)
-    p.resize((160, 160), Image.LANCZOS).save(ROOT / f"assets/characters/{name}_portrait.png")

@@ -370,6 +370,7 @@ func test_characters_share_budget() -> void:
 		ids[stats.id] = true
 		check(is_equal_approx(stats.attribute_total(), 250.0), "%s no respeta el presupuesto" % stats.id)
 		check(stats.personality != null and stats.portrait != null and stats.specialty_key != "", "%s incompleto" % stats.id)
+		check(ResourceLoader.exists(CharacterView.SHEET_PATH % stats.id), "%s sin lámina" % stats.id)
 	check(ids.size() == 21, "no hay 21 personajes")
 
 
