@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Maze Raiders"
-config/version="0.5.0"
+config/version="0.6.0"
 run/main_scene="res://scenes/menus/main_menu.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://assets/icons/play_store_512.png"
@@ -14,6 +14,8 @@ boot_splash/image="res://assets/backgrounds/presplash_1280x720.png"
 [autoload]
 
 GameManager="*res://scripts/core/game_manager.gd"
+AdsManager="*res://scripts/monetization/ads_manager.gd"
+BillingManager="*res://scripts/monetization/billing_manager.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
 
 [display]

@@ -1,0 +1,56 @@
+name: Prueba en emulador Android
+
+# Verifica anuncios y arranque en un Android real (emulado) cuando cambia esa parte.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/device.yml
+      - .github/actions/**
+      - export_presets.cfg
+      - tools/prepare_android.sh
+      - tools/android/**
+      - scripts/monetization/**
+      - tests/device/**
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.5.1
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+
+      - name: Generar APK con el recorrido de prueba
+        run: |
+          sed -i 's|^run/main_scene=.*|run/main_scene="res://tests/device/ads_check.tscn"|' project.godot
+          sed -i 's|^exclude_filter=.*|exclude_filter=""|; s|^architectures/x86_64=false|architectures/x86_64=true|; s|^architectures/arm\(.*\)=true|architectures/arm\1=false|' export_presets.cfg
+          godot --headless --export-debug "Android prueba" build/check.apk
+
+      - name: Habilitar aceleración
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tests/device/run.sh build/check.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador
+          path: build/device

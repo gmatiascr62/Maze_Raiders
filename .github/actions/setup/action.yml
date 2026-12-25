@@ -1,0 +1,64 @@
+name: Preparar Godot y Android
+description: Instala Godot, el SDK de Android y arma android/build con el plugin.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - name: Instalar Godot y sus plantillas
+      shell: bash
+      run: |
+        base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+        curl -sSfL -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v$GODOT-stable_linux.x86_64.zip" &
+        curl -sSfL -o "$RUNNER_TEMP/templates.zip" "$base/Godot_v$GODOT-stable_export_templates.tpz"
+        wait $!
+        unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+        sudo mv "$RUNNER_TEMP/Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
+        target="$HOME/.local/share/godot/export_templates/$GODOT.stable"
+        mkdir -p "$target"
+        unzip -qj "$RUNNER_TEMP/templates.zip" 'templates/android_*' templates/version.txt -d "$target"
+        rm "$RUNNER_TEMP/templates.zip"
+
+    - name: Importar recursos
+      shell: bash
+      run: godot --headless --import
+
+    # Firma de prueba compartida: permite actualizar sin desinstalar. Se
+    # regenera si pasa una semana sin compilar.
+    - uses: actions/cache@v4
+      with:
+        path: ~/debug-signing
+        key: debug-signing-v1
+
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-${{ hashFiles('tools/prepare_android.sh') }}
+
+    - name: Preparar exportación
+      shell: bash
+      run: |
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+        tools/prepare_android.sh "$HOME/.local/share/godot/export_templates/$GODOT.stable/android_source.zip"
+        mkdir -p "$HOME/.config/godot" "$HOME/debug-signing" build
+        if [ ! -f "$HOME/debug-signing/debug.keystore" ]; then
+          keytool -genkeypair -keyalg RSA -alias androiddebugkey -keypass android \
+            -keystore "$HOME/debug-signing/debug.keystore" -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+        fi
+        sed -i "s|^version/code=.*|version/code=$GITHUB_RUN_NUMBER|" export_presets.cfg
+        cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
+        [gd_resource type="EditorSettings" format=3]
+
+        [resource]
+        export/android/java_sdk_path = "$JAVA_HOME"
+        export/android/android_sdk_path = "$ANDROID_HOME"
+        export/android/debug_keystore = "$HOME/debug-signing/debug.keystore"
+        export/android/debug_keystore_user = "androiddebugkey"
+        export/android/debug_keystore_pass = "android"
+        EOF

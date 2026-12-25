@@ -167,7 +167,16 @@ func _suspend() -> void:
 
 func _leave() -> void:
 	_suspend()
-	GameManager.go_to("hub" if GameManager.is_official() else "menu")
+	_continue(GameManager.go_to.bind("hub" if GameManager.is_official() else "menu"))
+
+
+## Único lugar donde puede aparecer publicidad: al salir de los resultados de una
+## partida que jugó el usuario.
+func _continue(next: Callable) -> void:
+	if session.sim.is_finished() and _human >= 0 and not _tutorial:
+		AdsManager.show_if_due(next)
+	else:
+		next.call()
 
 
 func _on_next() -> void:
@@ -175,9 +184,9 @@ func _on_next() -> void:
 		GameManager.setup_mode = "championship"
 		GameManager.go_to("setup")
 	elif GameManager.mode == GameManager.Mode.QUICK:
-		GameManager.start_quick()
+		_continue(GameManager.start_quick)
 	else:
-		GameManager.go_to("hub")
+		_continue(GameManager.go_to.bind("hub"))
 
 
 ## Termina la partida observada sin dibujarla, repartida en fotogramas.
@@ -272,6 +281,8 @@ func _on_finished(winner: int) -> void:
 	var official := GameManager.is_official()
 	if official:
 		GameManager.complete(GameManager.fixture, MatchResult.from_sim(session.sim))
+	if _human >= 0 and not _tutorial:
+		AdsManager.register_match()
 	AudioManager.play_ending(winner == _human or _human < 0)
 	if _human >= 0:
 		AudioManager.vibrate(250)

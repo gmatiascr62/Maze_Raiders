@@ -13,67 +13,53 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Instalar Godot
-        run: |
-          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
-          curl -sSfL -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v$GODOT-stable_linux.x86_64.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
-          sudo mv "$RUNNER_TEMP/Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
-
-      - name: Importar recursos
-        run: godot --headless --import
+      - uses: ./.github/actions/setup
 
       - name: Pruebas
         run: tests/run_all.sh
-
-      # Firma de prueba compartida: permite actualizar sin desinstalar. Se
-      # regenera si pasa una semana sin compilar.
-      - uses: actions/cache@v4
-        with:
-          path: ~/debug-signing
-          key: debug-signing-v1
-
-      - name: Preparar exportación
-        run: |
-          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
-          curl -sSfL -o "$RUNNER_TEMP/templates.zip" "$base/Godot_v$GODOT-stable_export_templates.tpz"
-          target="$HOME/.local/share/godot/export_templates/$GODOT.stable"
-          mkdir -p "$target" "$HOME/.config/godot" build
-          unzip -qj "$RUNNER_TEMP/templates.zip" 'templates/android_*' templates/version.txt -d "$target"
-          mkdir -p "$HOME/debug-signing"
-          if [ ! -f "$HOME/debug-signing/debug.keystore" ]; then
-            keytool -genkeypair -keyalg RSA -alias androiddebugkey -keypass android \
-              -keystore "$HOME/debug-signing/debug.keystore" -storepass android \
-              -dname "CN=Android Debug,O=Android,C=US" -validity 9999
-          fi
-          sed -i "s|^version/code=.*|version/code=$GITHUB_RUN_NUMBER|" export_presets.cfg
-          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/debug_keystore = "$HOME/debug-signing/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
 
       - name: Generar APK de prueba
         run: |
           godot --headless --export-debug "Android prueba" build/maze_raiders_debug.apk
           test -s build/maze_raiders_debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging build/maze_raiders_debug.apk \
+            | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code"
 
       - uses: actions/upload-artifact@v4
         with:
           name: maze-raiders-debug
           path: build/maze_raiders_debug.apk
+          if-no-files-found: error
+
+      # Solo si se cargaron las credenciales de firma (ver docs/publicacion.md).
+      - name: Generar AAB para Google Play
+        id: aab
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.RELEASE_KEYSTORE_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::Sin credenciales de firma: no se genera el AAB."
+            exit 0
+          fi
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          if grep -q "3940256099942544" data/configuration/monetization.tres; then
+            echo "::warning::El AAB lleva identificadores de anuncios de prueba: no genera ingresos."
+          fi
+          godot --headless --export-release "Android publicación" build/maze_raiders.aab
+          jarsigner -verify build/maze_raiders.aab | grep "jar verified"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.aab.outputs.ready == 'true'
+        with:
+          name: maze-raiders-aab
+          path: build/maze_raiders.aab
           if-no-files-found: error

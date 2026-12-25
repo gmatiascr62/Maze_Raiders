@@ -29,11 +29,22 @@ func build() -> void:
 		preferences.vibration = i == 1
 		_changed()
 		AudioManager.vibrate(120))
+	var config: MonetizationConfig = preload("res://data/configuration/monetization.tres")
+	if AdsManager.has_privacy_options():
+		_add_link(list, "SET_AD_PRIVACY", AdsManager.show_privacy_options)
+	if config.privacy_policy_url != "":
+		_add_link(list, "SET_PRIVACY_POLICY", OS.shell_open.bind(config.privacy_policy_url))
 
 
 func _changed() -> void:
 	AudioManager.apply_preferences()
 	GameManager.save()
+
+
+func _add_link(list: Control, key: String, action: Callable) -> void:
+	var button := UiKit.button(tr(key), action, UiKit.BUTTON, 24)
+	button.custom_minimum_size.y = 66
+	list.add_child(button)
 
 
 func _add(list: Control, key: String, texts: Array, selected: int, on_select: Callable) -> void:

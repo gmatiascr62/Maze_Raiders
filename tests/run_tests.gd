@@ -548,6 +548,135 @@ func test_preferences_survive_and_accept_old_saves() -> void:
 	check(old.music == 3 and old.effects == 3 and old.vibration and old.language == "", "mal valor inicial")
 
 
+# --- Publicidad y compras ---
+
+## Imita al plugin de Android para probar las reglas sin un teléfono.
+class FakeStore extends Object:
+	signal consent_finished(allowed: bool)
+	signal interstitial_failed(reason: String)
+	signal interstitial_closed
+	signal price_received(price: String)
+	signal ownership_received(state: int)
+	signal purchase_failed(code: int)
+	var consent := true
+	var fill := true
+	var ready := false
+	var shown := 0
+	var ownership := 0
+
+	func startAds(_children: bool) -> void:
+		consent_finished.emit(consent)
+
+	func loadInterstitial(_unit: String) -> void:
+		ready = fill
+
+	func isInterstitialReady() -> bool:
+		return ready
+
+	func showInterstitial() -> void:
+		ready = false
+		shown += 1
+
+	func startBilling(_product: String, _key: String) -> void:
+		refreshPurchases()
+
+	func refreshPurchases() -> void:
+		price_received.emit("$ 1")
+		ownership_received.emit(ownership)
+
+	func buy() -> void:
+		pass
+
+
+func _ads(state: MonetizationState, store: FakeStore, every: int = 3) -> Node:
+	var config := MonetizationConfig.new()
+	config.matches_per_ad = every
+	var ads: Node = load("res://scripts/monetization/ads_manager.gd").new()
+	ads.setup(config, state, store)
+	return ads
+
+
+func test_ads_follow_the_match_counter() -> void:
+	for every: int in [2, 3]:
+		var store := FakeStore.new()
+		var ads := _ads(MonetizationState.new(), store, every)
+		ads.start()
+		var continued := [0]
+		for played in range(1, every * 3 + 1):
+			ads.register_match()
+			ads.show_if_due(func() -> void: continued[0] += 1)
+			check(store.shown == played / every, "anuncio fuera de lugar en la partida %d" % played)
+			if played % every == 0:
+				check(continued[0] == played - 1, "siguió antes de cerrar el anuncio")
+				store.interstitial_closed.emit()
+			check(continued[0] == played, "no se pudo continuar tras la partida %d" % played)
+		ads.free()
+		store.free()
+
+
+func test_missing_ads_never_block() -> void:
+	# Sin plugin, sin consentimiento o sin anuncio cargado, siempre se sigue jugando.
+	for case: String in ["plugin", "consent", "fill"]:
+		var store := FakeStore.new()
+		store.consent = case != "consent"
+		store.fill = case != "fill"
+		var state := MonetizationState.new()
+		var ads := _ads(state, null if case == "plugin" else store)
+		ads.start()
+		var continued := [0]
+		for i in 5:
+			ads.register_match()
+			ads.show_if_due(func() -> void: continued[0] += 1)
+		check(continued[0] == 5 and store.shown == 0, "se trabó sin %s" % case)
+		check(ads.is_due(), "se perdió el anuncio pendiente sin %s" % case)
+		if case == "fill":
+			# Vuelve la conexión: aparece en la siguiente transición.
+			store.fill = true
+			ads.register_match()
+			ads.show_if_due(func() -> void: pass)
+			check(store.shown == 1 and state.matches == 0, "no recuperó el anuncio pendiente")
+		ads.free()
+		store.free()
+
+
+func test_purchase_is_restored_and_verified() -> void:
+	var store := FakeStore.new()
+	var state := MonetizationState.new()
+	var ads := _ads(state, store)
+	ads.start()
+	var billing: Node = load("res://scripts/monetization/billing_manager.gd").new()
+	billing.setup(MonetizationConfig.new(), state, store)
+	var restored := []
+	billing.restored.connect(func(found: bool) -> void: restored.append(found))
+	check(billing.price == "$ 1" and not billing.is_owned(), "estado inicial incorrecto")
+	billing.restore()
+	store.purchase_failed.emit(1)
+	check(restored == [false] and not billing.is_owned(), "quitó anuncios sin compra")
+	store.ownership = 2
+	billing.restore()
+	check(billing.pending and not billing.is_owned(), "un pago pendiente no es una compra")
+	store.ownership = 1
+	billing.restore()
+	check(restored.back() and billing.is_owned() and not billing.pending, "no restauró la compra")
+	for i in 9:
+		ads.register_match()
+		ads.show_if_due(func() -> void: pass)
+	check(store.shown == 0, "mostró anuncios después de la compra")
+	# Sin conexión vale lo último verificado, incluso al volver a abrir el juego.
+	store.ownership = -1
+	billing.restore()
+	var reopened := MonetizationState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	check(billing.is_owned() and reopened.ads_removed, "perdió la compra sin conexión")
+	# Una devolución confirmada por Google sí la quita.
+	store.ownership = 0
+	billing.restore()
+	check(not billing.is_owned(), "conservó una compra devuelta")
+	check(MonetizationState.from_dict({}).matches == 0, "no acepta guardados anteriores")
+	billing.free()
+	ads.free()
+	store.free()
+
+
 # --- Utilidades ---
 
 func _result(winner: int, first_pick: int, steals: Array, seconds: float) -> MatchResult:

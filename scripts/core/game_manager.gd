@@ -10,6 +10,7 @@ const SCENES := {
 	"history": "res://scenes/menus/history_screen.tscn",
 	"ceremony": "res://scenes/menus/ceremony_screen.tscn",
 	"settings": "res://scenes/menus/settings_screen.tscn",
+	"remove_ads": "res://scenes/menus/remove_ads_screen.tscn",
 	"match": "res://scenes/gameplay/match.tscn",
 }
 
@@ -17,6 +18,7 @@ var mode: Mode = Mode.QUICK
 var season: TournamentSeason
 var history := CareerHistory.new()
 var preferences := Preferences.new()
+var monetization := MonetizationState.new()
 ## Preferencias de la última partida rápida.
 var character_id: StringName = &"max"
 var tier: MazeSize.Tier = MazeSize.Tier.SMALL
@@ -34,6 +36,7 @@ var _suspended: Dictionary = {}
 
 func _ready() -> void:
 	_load()
+	monetization.changed.connect(save)
 	preferences.apply_language()
 
 
@@ -133,6 +136,7 @@ func save() -> void:
 		"quick": {"character": String(character_id), "tier": tier, "difficulty": difficulty,
 				"environment": String(environment_id)},
 		"preferences": preferences.to_dict(),
+		"monetization": monetization.to_dict(),
 	})
 
 
@@ -150,6 +154,7 @@ func _load() -> void:
 	# Los guardados anteriores a la versión 0.5 no traen estos datos.
 	environment_id = StringName(data["quick"].get("environment", ""))
 	preferences = Preferences.from_dict(data.get("preferences", {}))
+	monetization = MonetizationState.from_dict(data.get("monetization", {}))
 
 
 func _app_version() -> String:

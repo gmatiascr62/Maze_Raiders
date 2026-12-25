@@ -1,5 +1,5 @@
 extends Screen
-## Menú principal. "Quitar publicidad" llega con la fase que lo implementa.
+## Menú principal. "Quitar publicidad" aparece solo donde hay tienda y si no se compró.
 
 
 func build() -> void:
@@ -13,7 +13,7 @@ func build() -> void:
 	art.anchor_right = 0.62
 	_safe.anchor_left = 0.62
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	body.add_theme_constant_override("separation", 12)
+	body.add_theme_constant_override("separation", 8)
 	# Se destaca lo que conviene tocar primero: el tutorial, la primera vez.
 	var active := GameManager.has_active_season()
 	var newcomer := not active and not GameManager.preferences.tutorial_done and GameManager.history.seasons_started == 0
@@ -26,6 +26,9 @@ func build() -> void:
 	_add(tr("MENU_HISTORY"), GameManager.go_to.bind("history"))
 	_add(tr("MENU_TUTORIAL"), GameManager.start_tutorial, UiKit.ACCENT if newcomer else UiKit.BUTTON)
 	_add(tr("MENU_SETTINGS"), GameManager.go_to.bind("settings"))
+	if BillingManager.is_available() and not BillingManager.is_owned():
+		_add(tr("MENU_REMOVE_ADS"), GameManager.go_to.bind("remove_ads"))
+	AdsManager.start()
 
 
 func go_back() -> void:
@@ -34,7 +37,7 @@ func go_back() -> void:
 
 func _add(text: String, action: Callable, color: Color = UiKit.BUTTON) -> void:
 	var button := UiKit.button(text, action, color, 28)
-	button.custom_minimum_size.y = 76
+	button.custom_minimum_size.y = 72
 	body.add_child(button)
 
 

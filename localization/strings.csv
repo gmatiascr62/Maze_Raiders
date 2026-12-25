@@ -173,3 +173,14 @@ DESC_REX,"Si tenés el tesoro, no te suelta el rastro. Leal, alegre e insistente
 DESC_TITAN,Un campeón de los que no fallan. Rinde igual el primer día que en la final.,A champion who does not slip. Plays the same on day one as in the final.,Un campione che non sbaglia. Rende uguale il primo giorno e in finale.,Um campeão que não falha. Rende igual no primeiro dia e na final.
 DESC_SCOUT,Exploradora de alma. Se adapta a cualquier laberinto y siempre encuentra otro camino.,An explorer at heart. She adapts to any maze and always finds another way.,Esploratrice nata. Si adatta a qualsiasi labirinto e trova sempre un'altra strada.,Exploradora de alma. Adapta-se a qualquer labirinto e sempre acha outro caminho.
 CEREMONY_CHAMPION_F,¡{name} es la campeona!,{name} is the champion!,{name} è la campionessa!,{name} é a campeã!
+MENU_REMOVE_ADS,Quitar publicidad,Remove ads,Rimuovi pubblicità,Remover anúncios
+STORE_TEXT,"Con un solo pago dejás de ver anuncios entre partidas, para siempre. No da ninguna ventaja en el juego.","One single payment and no more ads between matches, forever. It gives no advantage in the game.","Con un solo pagamento niente più pubblicità tra le partite, per sempre. Non dà alcun vantaggio nel gioco.","Com um único pagamento você não vê mais anúncios entre as partidas, para sempre. Não dá nenhuma vantagem no jogo."
+STORE_BUY,Comprar,Buy,Acquista,Comprar
+STORE_RESTORE,Restaurar compra,Restore purchase,Ripristina acquisto,Restaurar compra
+STORE_OWNED,¡Gracias! Ya no vas a ver publicidad.,Thank you! You will not see ads anymore.,Grazie! Non vedrai più pubblicità.,Obrigado! Você não verá mais anúncios.
+STORE_PENDING,"Tu pago está pendiente. Apenas Google lo confirme, se quita la publicidad.",Your payment is pending. Ads will be removed as soon as Google confirms it.,Il pagamento è in sospeso. La pubblicità sparirà appena Google lo conferma.,Seu pagamento está pendente. Os anúncios somem assim que o Google confirmar.
+STORE_UNAVAILABLE,La tienda no está disponible. Revisá tu conexión y probá de nuevo.,The store is not available. Check your connection and try again.,Il negozio non è disponibile. Controlla la connessione e riprova.,A loja não está disponível. Verifique sua conexão e tente de novo.
+STORE_FAILED,No se completó la compra. Probá de nuevo más tarde.,The purchase was not completed. Please try again later.,L'acquisto non è stato completato. Riprova più tardi.,A compra não foi concluída. Tente de novo mais tarde.
+STORE_NOT_FOUND,No encontramos una compra anterior en esta cuenta de Google.,We found no previous purchase on this Google account.,Nessun acquisto precedente trovato su questo account Google.,Não encontramos uma compra anterior nesta conta do Google.
+SET_AD_PRIVACY,Privacidad de los anuncios,Ad privacy,Privacy degli annunci,Privacidade dos anúncios
+SET_PRIVACY_POLICY,Política de privacidad,Privacy policy,Informativa sulla privacy,Política de privacidade

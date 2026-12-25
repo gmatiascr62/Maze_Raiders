@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MonetizationConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monetization/monetization_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+matches_per_ad = 3
+admob_app_id = "ca-app-pub-3940256099942544~3347511713"
+interstitial_id = "ca-app-pub-3940256099942544/1033173712"
+child_directed = false
+remove_ads_product = "remove_ads"
+license_key = ""
+privacy_policy_url = ""
