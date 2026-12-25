@@ -5,6 +5,8 @@ app=com.gmatiascr62.mazeraiders
 out=build/device
 mkdir -p "$out"
 adb install -r "$1" || exit 1
+# Sin el cartel "Viendo en pantalla completa", que tapa el anuncio.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null
 log() { adb logcat -d; }
