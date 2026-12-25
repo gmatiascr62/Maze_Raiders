@@ -65,7 +65,8 @@ Implementado y con pruebas:
   entre las 10 jornadas, las semifinales y la final, nunca dos seguidas.
 - Música original en tres capas sincronizadas (exploración, persecución, regreso),
   temas de menú y ceremonia, victoria, derrota y efectos. Todo se sintetiza con
-  `tools/generate_audio.py`, sin material de terceros.
+  `tools/generate_audio.py`, salvo el tema del menú (`assets/source/menu_theme.ogg`),
+  que aportó el autor; en el juego va 2,9 dB más bajo para igualar al resto.
 - Tutorial con las reglas reales y un rival guionado. La prueba lo completa con los
   21 personajes, caminando y corriendo.
 - Configuración: idioma, música, efectos y vibración por separado.

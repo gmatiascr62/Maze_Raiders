@@ -463,5 +463,6 @@ def make(job):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor() as pool:
-        for done in pool.map(make, sys.argv[1:] or ("effects", "victory", "defeat", "menu", "ceremony", *ENVS)):
+        # El tema del menú no se genera: es assets/source/menu_theme.ogg, elegido por el autor.
+        for done in pool.map(make, sys.argv[1:] or ("effects", "victory", "defeat", "ceremony", *ENVS)):
             print("listo:", done)
