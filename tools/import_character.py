@@ -172,7 +172,7 @@ def near_leg(box):
         filled[part[:, 0], part[:, 1]] = True
     filled &= ~hanging(filled, legs[..., :3], height)
     toe = np.where(filled[-max(3, round(height * 0.012)):].any(0))[0].max()
-    colored = filled & (legs[..., :3].max(2) > 58)
+    colored = filled & (legs[..., :3].max(2) > 24)
     keep = np.zeros_like(filled)
     parts = [p for p in label(colored) if len(p) > height * 0.05]
     # La suela cercana es la zona de color más baja: marca hasta dónde llega la bota.
@@ -188,9 +188,14 @@ def near_leg(box):
     # Por encima del corte solo asoma al girar: se prolonga la tela, sin manos.
     data[:cut] = 0
     rise = round(height * LEG_OVERLAP / BODY_H)
+    for part in label(legs[..., 3] > 0):
+        if len(part) < height:
+            legs[part[:, 0], part[:, 1]] = 0
     hem = round(height * 0.05)
-    cloth = (legs[:hem, :, :3].max(2) > 58) & (legs[:hem, :, 3] > 200)
-    data[cut - rise:cut] = legs[cloth.sum(1).argmax()]
+    cloth = (legs[:hem, :, :3].max(2) > 24) & (legs[:hem, :, 3] > 200)
+    # La primera fila casi sin contorno: más abajo ya puede ser el puño o la media.
+    share = cloth.sum(1) / np.maximum(1, (legs[:hem, :, 3] > 200).sum(1))
+    data[cut - rise:cut] = legs[(share >= share.max() * 0.93).argmax()]
     ankle = np.where((legs[2:round(height * 0.06), :, 3] > 60).any(0))[0]
     return Image.fromarray(data), (ankle[0] + ankle[-1]) / 2
 
