@@ -73,6 +73,20 @@ Implementado y con pruebas:
 **Sin verificar:** cómo suena (se controlaron volumen, saturación y largo de las
 capas, no hubo escucha), la vibración y el rendimiento en un teléfono.
 
+## Fase 5: monetización y publicación
+
+- Plugin de Android propio (`tools/android/src`) con AdMob, consentimiento (UMP) y Play
+  Billing. `tools/prepare_android.sh` lo suma a la plantilla oficial de Godot.
+- `AdsManager`: anuncio cada 3 partidas jugadas, solo al salir de los resultados. No
+  cuentan las observadas, las simuladas ni el tutorial. Sin anuncio, el juego sigue.
+- `BillingManager`: compra única `remove_ads`, restauración, pagos pendientes,
+  devoluciones y uso sin conexión del último estado verificado.
+- Reglas probadas con un plugin simulado (`tests/run_tests.gd`), y el plugin real en un
+  Android emulado con anuncios de prueba (`.github/workflows/device.yml`).
+
+**Sin verificar:** una compra real (requiere la app en Google Play), el formulario de
+consentimiento europeo y la firma de producción (requiere las credenciales).
+
 ## Decisiones
 
 - Ocho personajes son mujeres (`feminine` en sus datos): Sombra, Fantasma, Rayo, Pixel,
@@ -91,6 +105,6 @@ capas, no hubo escucha), la vibración y el rendimiento en un teléfono.
 
 - Duraciones: entre bots, la mediana ronda 30 s (pequeño), 45 s (mediano), 60 s
   (grande) y 2-5 min (gigante), por debajo del objetivo de la imagen de referencia.
-- Publicidad, compras, firma de producción y AAB (fase 5).
+- Completar `docs/publicacion.md`: identificadores, firma, política de privacidad.
 - Confirmar el identificador `com.gmatiascr62.mazeraiders`: no puede cambiarse una
   vez publicado.

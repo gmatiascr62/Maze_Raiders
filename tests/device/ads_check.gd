@@ -13,7 +13,7 @@ func _ready() -> void:
 	_report("consentimiento", await _until(func() -> bool: return AdsManager._allowed))
 	for i in 3:
 		AdsManager.register_match()
-	_report("anuncio cargado", await _until(AdsManager._backend.isInterstitialReady))
+	_report("anuncio cargado", await _until(func() -> bool: return AdsManager._backend.isInterstitialReady()))
 	var continued := [false]
 	print("CHECK info mostrando anuncio")
 	AdsManager.show_if_due(func() -> void: continued[0] = true)
