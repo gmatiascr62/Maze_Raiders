@@ -26,6 +26,7 @@ configurados en el editor.
 
 ```bash
 mkdir -p build
+tools/prepare_android.sh <plantillas>/android_source.zip   # plugin de anuncios y compras
 godot --headless --export-debug "Android prueba" build/maze_raiders_debug.apk
 ```
 
@@ -51,3 +52,8 @@ pantalla y la simulada usan el mismo código. Los bots reciben un `BotPercept` c
 radar y las celdas a la vista, nunca el laberinto.
 
 La fuente Lilita One se distribuye bajo licencia SIL OFL (`assets/fonts/OFL.txt`).
+
+## Publicar
+
+Identificadores de anuncios, firma, AAB y pasos en Play Console:
+[docs/publicacion.md](docs/publicacion.md).
